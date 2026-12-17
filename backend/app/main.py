@@ -3,22 +3,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .config import settings
 from .database import Base, SessionLocal, engine, get_db
 from .models import Activity
-from .schemas import ActivityOut
+from .schemas import ActivityCreate, ActivityOut
 
-# Create the tables if they don't exist yet
 Base.metadata.create_all(bind=engine)
 
 
-# Add the sample activities once, only if the table is empty
 def seed():
     with SessionLocal() as db:
         if db.scalar(select(Activity.id).limit(1)) is None:
             db.add_all([
-                Activity(name="Robotics", area="Satellite", ages="7-15", fee=2500),
-                Activity(name="Chess", area="Prahlad Nagar", ages="6-14", fee=800),
-                Activity(name="Dance", area="Satellite", ages="5-16", fee=1500),
+                Activity(name="Robotics", area="Satellite", min_age=7, max_age=15, fee=2500),
+                Activity(name="Chess", area="Prahlad Nagar", min_age=6, max_age=14, fee=800),
+                Activity(name="Dance", area="Satellite", min_age=5, max_age=16, fee=1500),
             ])
             db.commit()
 
@@ -29,7 +28,7 @@ app = FastAPI(title="Hobbyo API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=settings.cors_origin_list,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -41,5 +40,31 @@ def home():
 
 
 @app.get("/activities", response_model=list[ActivityOut])
-def list_activities(db: Session = Depends(get_db)):
-    return db.scalars(select(Activity).order_by(Activity.id)).all()
+def list_activities(
+    area: str | None = None,
+    search: str | None = None,
+    age: int | None = None,
+    max_fee: int | None = None,
+    db: Session = Depends(get_db),
+):
+    query = select(Activity).order_by(Activity.id)
+
+    if area:
+        query = query.where(Activity.area.ilike(f"%{area}%"))
+    if search:
+        query = query.where(Activity.name.ilike(f"%{search}%"))
+    if age is not None:
+        query = query.where(Activity.min_age <= age, Activity.max_age >= age)
+    if max_fee is not None:
+        query = query.where(Activity.fee <= max_fee)
+
+    return db.scalars(query).all()
+
+
+@app.post("/activities", response_model=ActivityOut, status_code=201)
+def create_activity(data: ActivityCreate, db: Session = Depends(get_db)):
+    activity = Activity(**data.model_dump())
+    db.add(activity)
+    db.commit()
+    db.refresh(activity)
+    return activity

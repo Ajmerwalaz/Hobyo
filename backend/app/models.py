@@ -10,5 +10,6 @@ class Activity(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100))
     area: Mapped[str] = mapped_column(String(100))
-    ages: Mapped[str] = mapped_column(String(20))
+    min_age: Mapped[int]
+    max_age: Mapped[int]
     fee: Mapped[int]
