@@ -6,10 +6,12 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./hobbyo.db"
     cors_origins: str = "http://localhost:5173"
+    admin_api_key: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+    
 
 
 settings = Settings()

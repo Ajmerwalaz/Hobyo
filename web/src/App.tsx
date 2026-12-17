@@ -16,6 +16,7 @@ const emptyForm = { name: "", area: "", min_age: "", max_age: "", fee: "" };
 function App() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [error, setError] = useState("");
+  const [adminKey, setAdminKey] = useState("");
 
   // Search and filters
   const [search, setSearch] = useState("");
@@ -68,7 +69,10 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/activities`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Key": adminKey,
+        },
         body: JSON.stringify({
           name: form.name,
           area: form.area,
@@ -77,6 +81,11 @@ function App() {
           fee: Number(form.fee),
         }),
       });
+
+      if (response.status === 403) {
+        setFormMessage("Admin key is missing or wrong");
+        return;
+      }
 
       if (!response.ok) {
         setFormMessage("Please check the values and try again");
@@ -171,6 +180,13 @@ function App() {
           min={0}
           value={form.fee}
           onChange={(e) => updateForm("fee", e.target.value)}
+        />
+        <input
+          type="password"
+          placeholder="Admin key"
+          required
+          value={adminKey}
+          onChange={(e) => setAdminKey(e.target.value)}
         />
         <button type="submit">Add</button>
       </form>

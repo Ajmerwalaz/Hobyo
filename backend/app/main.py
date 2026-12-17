@@ -7,9 +7,10 @@ from .config import settings
 from .database import SessionLocal, get_db
 from .models import Activity
 from .schemas import ActivityCreate, ActivityOut
+import secrets
 
 
-
+from fastapi import Depends, FastAPI, Header, HTTPException
 
 def seed():
     with SessionLocal() as db:
@@ -33,10 +34,23 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def require_admin(x_admin_key: str | None = Header(default=None)):
+    expected = settings.admin_api_key
+    if (
+        not expected
+        or not x_admin_key
+        or not secrets.compare_digest(x_admin_key.encode(), expected.encode())
+    ):
+        raise HTTPException(status_code=403, detail="Admin key required")
 
 @app.get("/")
 def home():
     return {"message": "Hobbyo API is running"}
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
 
 
 @app.get("/activities", response_model=list[ActivityOut])
@@ -61,10 +75,16 @@ def list_activities(
     return db.scalars(query).all()
 
 
-@app.post("/activities", response_model=ActivityOut, status_code=201)
+@app.post(
+    "/activities",
+    response_model=ActivityOut,
+    status_code=201,
+    dependencies=[Depends(require_admin)],
+)
 def create_activity(data: ActivityCreate, db: Session = Depends(get_db)):
     activity = Activity(**data.model_dump())
     db.add(activity)
     db.commit()
     db.refresh(activity)
     return activity
+
