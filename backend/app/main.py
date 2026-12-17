@@ -4,11 +4,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .config import settings
-from .database import Base, SessionLocal, engine, get_db
+from .database import SessionLocal, get_db
 from .models import Activity
 from .schemas import ActivityCreate, ActivityOut
 
-Base.metadata.create_all(bind=engine)
+
 
 
 def seed():
