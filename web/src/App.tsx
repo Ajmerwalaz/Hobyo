@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import AuthPanel from "./AuthPanel";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -137,6 +138,7 @@ function App() {
   return (
     <main>
       <h1>Hobbyo</h1>
+      <AuthPanel />
 
       <h2>Find activities</h2>
       <input

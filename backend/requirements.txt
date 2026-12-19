@@ -3,5 +3,5 @@ sqlalchemy
 alembic
 psycopg[binary]
 pydantic-settings
-pyjwt
+pyjwt[crypto]
 pytest

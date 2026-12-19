@@ -1,3 +1,5 @@
+import uuid
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -37,3 +39,17 @@ class CategoryOut(BaseModel):
     id: int
     name: str
     slug: str
+
+
+class MeOut(BaseModel):
+    id: uuid.UUID
+    email: str | None = None
+    full_name: str | None = None
+    roles: list[str]
+    permissions: list[str]
+
+
+class AdminUserOut(BaseModel):
+    id: uuid.UUID
+    email: str | None = None
+    roles: list[str]

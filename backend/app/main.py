@@ -6,9 +6,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from .access import seed_access
 from .config import settings
 from .database import SessionLocal, get_db
 from .models import Activity, Area, Category
+from .routes_auth import router as auth_router
 from .schemas import ActivityCreate, ActivityOut, AreaOut, CategoryOut
 
 AREAS = [
@@ -66,6 +68,7 @@ def seed():
 
 
 seed()
+seed_access()
 
 app = FastAPI(title="Hobbyo API")
 
@@ -75,6 +78,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth_router)
 
 
 def require_admin(x_admin_key: str | None = Header(default=None)):
