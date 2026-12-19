@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
+import AdminUsers from "./AdminUsers";
 import { supabase } from "./supabase";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -78,6 +79,12 @@ export default function AuthPanel() {
         )}
         <button onClick={handleSignOut}>Sign out</button>
         {message && <p>{message}</p>}
+        {token && me && me.permissions.includes("users.view") && (
+          <AdminUsers
+            token={token}
+            canAssign={me.permissions.includes("roles.assign")}
+          />
+        )}
       </section>
     );
   }

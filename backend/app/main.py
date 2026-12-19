@@ -10,6 +10,7 @@ from .access import seed_access
 from .config import settings
 from .database import SessionLocal, get_db
 from .models import Activity, Area, Category
+from .routes_admin import router as admin_router
 from .routes_auth import router as auth_router
 from .schemas import ActivityCreate, ActivityOut, AreaOut, CategoryOut
 
@@ -80,6 +81,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(admin_router)
 
 
 def require_admin(x_admin_key: str | None = Header(default=None)):

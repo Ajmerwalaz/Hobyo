@@ -53,3 +53,15 @@ class AdminUserOut(BaseModel):
     id: uuid.UUID
     email: str | None = None
     roles: list[str]
+
+
+class RoleOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    description: str | None = None
+
+
+class RoleChange(BaseModel):
+    role: str = Field(min_length=1, max_length=50)
