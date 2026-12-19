@@ -9,18 +9,32 @@ type Activity = {
   min_age: number;
   max_age: number;
   fee: number;
+  category_id: number | null;
 };
 
-const emptyForm = { name: "", area: "", min_age: "", max_age: "", fee: "" };
+type Area = { id: number; city: string; name: string };
+type Category = { id: number; name: string; slug: string };
+
+const emptyForm = {
+  name: "",
+  area: "",
+  category_id: "",
+  min_age: "",
+  max_age: "",
+  fee: "",
+};
 
 function App() {
   const [activities, setActivities] = useState<Activity[]>([]);
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState("");
   const [adminKey, setAdminKey] = useState("");
 
   // Search and filters
   const [search, setSearch] = useState("");
   const [area, setArea] = useState("");
+  const [categoryId, setCategoryId] = useState("");
   const [age, setAge] = useState("");
   const [maxFee, setMaxFee] = useState("");
 
@@ -31,10 +45,25 @@ function App() {
   // Increase this number to ask the list to load again
   const [reload, setReload] = useState(0);
 
+  // Load the dropdown choices once
+  useEffect(() => {
+    Promise.all([
+      fetch(`${API_URL}/areas`).then((r) => r.json()),
+      fetch(`${API_URL}/categories`).then((r) => r.json()),
+    ])
+      .then(([areaData, categoryData]) => {
+        setAreas(areaData);
+        setCategories(categoryData);
+      })
+      .catch(() => setError("Could not reach the backend"));
+  }, []);
+
+  // Load the activities whenever a filter changes
   useEffect(() => {
     const params = new URLSearchParams();
     if (search) params.set("search", search);
     if (area) params.set("area", area);
+    if (categoryId) params.set("category_id", categoryId);
     if (age) params.set("age", age);
     if (maxFee) params.set("max_fee", maxFee);
 
@@ -56,7 +85,11 @@ function App() {
     return () => {
       ignore = true;
     };
-  }, [search, area, age, maxFee, reload]);
+  }, [search, area, categoryId, age, maxFee, reload]);
+
+  function categoryName(id: number | null) {
+    return categories.find((c) => c.id === id)?.name ?? "";
+  }
 
   function updateForm(field: keyof typeof emptyForm, value: string) {
     setForm({ ...form, [field]: value });
@@ -76,6 +109,7 @@ function App() {
         body: JSON.stringify({
           name: form.name,
           area: form.area,
+          category_id: Number(form.category_id),
           min_age: Number(form.min_age),
           max_age: Number(form.max_age),
           fee: Number(form.fee),
@@ -110,11 +144,22 @@ function App() {
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
-      <input
-        placeholder="Area"
-        value={area}
-        onChange={(e) => setArea(e.target.value)}
-      />
+      <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+        <option value="">All categories</option>
+        {categories.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+      <select value={area} onChange={(e) => setArea(e.target.value)}>
+        <option value="">All areas</option>
+        {areas.map((a) => (
+          <option key={a.id} value={a.name}>
+            {a.name}
+          </option>
+        ))}
+      </select>
       <input
         type="number"
         placeholder="Child's age"
@@ -135,6 +180,8 @@ function App() {
         <div key={activity.id}>
           <h3>{activity.name}</h3>
           <p>
+            {categoryName(activity.category_id) &&
+              `${categoryName(activity.category_id)} · `}
             {activity.area} · Age {activity.min_age}-{activity.max_age} · ₹
             {activity.fee}/month
           </p>
@@ -150,13 +197,30 @@ function App() {
           value={form.name}
           onChange={(e) => updateForm("name", e.target.value)}
         />
-        <input
-          placeholder="Area"
+        <select
           required
-          minLength={2}
+          value={form.category_id}
+          onChange={(e) => updateForm("category_id", e.target.value)}
+        >
+          <option value="">Choose a category</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <select
+          required
           value={form.area}
           onChange={(e) => updateForm("area", e.target.value)}
-        />
+        >
+          <option value="">Choose an area</option>
+          {areas.map((a) => (
+            <option key={a.id} value={a.name}>
+              {a.name}
+            </option>
+          ))}
+        </select>
         <input
           type="number"
           placeholder="Min age"
