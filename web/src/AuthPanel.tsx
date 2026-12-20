@@ -49,7 +49,9 @@ export default function AuthPanel() {
     };
   }, [token]);
 
-  if (!supabase) return null;
+    if (!supabase) {
+    return <p>Login is switched off: the website settings are missing.</p>;
+  }
 
   async function handleSignIn(event: FormEvent) {
     event.preventDefault();
