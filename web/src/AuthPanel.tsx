@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import AdminUsers from "./AdminUsers";
+import AdminVendors from "./AdminVendors";
 import { supabase } from "./supabase";
+import VendorApply from "./VendorApply";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -79,6 +81,10 @@ export default function AuthPanel() {
         )}
         <button onClick={handleSignOut}>Sign out</button>
         {message && <p>{message}</p>}
+        {token && <VendorApply token={token} />}
+        {token && me && me.permissions.includes("vendors.approve") && (
+          <AdminVendors token={token} />
+        )}
         {token && me && me.permissions.includes("users.view") && (
           <AdminUsers
             token={token}

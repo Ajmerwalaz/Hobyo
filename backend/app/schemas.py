@@ -1,4 +1,6 @@
 import uuid
+from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -65,3 +67,33 @@ class RoleOut(BaseModel):
 
 class RoleChange(BaseModel):
     role: str = Field(min_length=1, max_length=50)
+
+
+class VendorApply(BaseModel):
+    business_name: str = Field(min_length=2, max_length=150)
+    vendor_type: Literal["studio", "private_teacher", "event_organiser"]
+    description: str | None = Field(default=None, max_length=1000)
+    phone: str | None = Field(default=None, pattern=r"^\+?[0-9 ]{8,15}$")
+    area_id: int | None = None
+
+
+class VendorOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    business_name: str
+    vendor_type: str
+    description: str | None = None
+    phone: str | None = None
+    area_id: int | None = None
+    status: str
+    rejection_reason: str | None = None
+    created_at: datetime
+
+
+class VendorAdminOut(VendorOut):
+    owner_email: str | None = None
+
+
+class ReasonIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=500)
