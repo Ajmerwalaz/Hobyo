@@ -50,8 +50,14 @@ export default function AuthPanel() {
   }, [token]);
 
     if (!supabase) {
-    return <p>Login is switched off: the website settings are missing.</p>;
-  }
+      return (
+        <p>
+          Login is switched off. URL setting:{" "}
+          {import.meta.env.VITE_SUPABASE_URL ? "found" : "missing"}. Key setting:{" "}
+          {import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ? "found" : "missing"}.
+        </p>
+      );
+    }
 
   async function handleSignIn(event: FormEvent) {
     event.preventDefault();
