@@ -1,5 +1,3 @@
-import re
-
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
@@ -11,8 +9,12 @@ from .config import settings
 from .database import SessionLocal, get_db
 from .models import Activity, Area, Category
 from .routes_admin import router as admin_router
+from .routes_catalogue import router as catalogue_router
 from .routes_auth import router as auth_router
+from .routes_settings import router as settings_router
 from .routes_vendors import router as vendors_router
+from .site_settings import seed_settings
+from .utils import slugify
 from .schemas import ActivityCreate, ActivityOut, AreaOut, CategoryOut
 
 AREAS = [
@@ -31,21 +33,15 @@ SAMPLE_CATEGORY = {
 }
 
 
-def slugify(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-
-
 def seed():
     with SessionLocal() as db:
-        # Areas and categories
-        area_names = {a.name.lower() for a in db.scalars(select(Area))}
-        for name in AREAS:
-            if name.lower() not in area_names:
+        # Starting areas and categories, only on the very first run.
+        # After that they are managed from the admin screen.
+        if db.scalar(select(Area.id).limit(1)) is None:
+            for name in AREAS:
                 db.add(Area(name=name))
-
-        category_names = {c.name for c in db.scalars(select(Category))}
-        for name in CATEGORIES:
-            if name not in category_names:
+        if db.scalar(select(Category.id).limit(1)) is None:
+            for name in CATEGORIES:
                 db.add(Category(name=name, slug=slugify(name)))
         db.commit()
 
@@ -71,6 +67,7 @@ def seed():
 
 seed()
 seed_access()
+seed_settings()
 
 app = FastAPI(title="Hobbyo API")
 
@@ -84,6 +81,8 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(vendors_router)
+app.include_router(catalogue_router)
+app.include_router(settings_router)
 
 
 @app.get("/")

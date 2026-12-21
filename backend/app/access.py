@@ -17,6 +17,8 @@ PERMISSIONS = {
     "promotions.edit": "Create and edit promotions",
     "activities.manage": "Add and edit any activity",
     "portal.preview": "Preview the portal as a customer, vendor or guest",
+    "catalogue.manage": "Add, rename and delete areas and categories",
+    "settings.edit": "Change site settings",
 }
 
 

@@ -97,3 +97,26 @@ class VendorAdminOut(VendorOut):
 
 class ReasonIn(BaseModel):
     reason: str = Field(min_length=3, max_length=500)
+
+
+class AreaIn(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    city: str = Field(default="Ahmedabad", min_length=2, max_length=100)
+
+
+class CategoryIn(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+
+
+class SettingOut(BaseModel):
+    key: str
+    label: str
+    help: str
+    type: str
+    value: str
+    default: str
+    public: bool
+
+
+class SettingValue(BaseModel):
+    value: str = Field(max_length=1000)
