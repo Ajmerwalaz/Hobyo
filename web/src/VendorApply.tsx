@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
+import { useAuth } from "./authContext";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 type Vendor = {
@@ -19,6 +21,7 @@ const typeLabels: Record<string, string> = {
 };
 
 export default function VendorApply({ token }: { token: string }) {
+  const { readOnly } = useAuth();
   const [vendor, setVendor] = useState<Vendor | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [areas, setAreas] = useState<Area[]>([]);
@@ -99,7 +102,7 @@ export default function VendorApply({ token }: { token: string }) {
           <p>Status: waiting for approval. We will review it soon.</p>
         )}
         {vendor.status === "approved" && (
-          <p>Status: approved. Sign out and in again to see your vendor access.</p>
+          <p>Status: approved. Use the refresh button below to see your vendor access.</p>
         )}
         {vendor.status === "rejected" && (
           <p>Status: not approved. Reason: {vendor.rejection_reason}</p>
@@ -154,7 +157,10 @@ export default function VendorApply({ token }: { token: string }) {
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
         />
-        <button type="submit">Apply</button>
+        <button type="submit" disabled={readOnly}>
+          Apply
+        </button>
+        {readOnly && <p>Preview mode: applying is switched off.</p>}
       </form>
       {message && <p>{message}</p>}
     </section>

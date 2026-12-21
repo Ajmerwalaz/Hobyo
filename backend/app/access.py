@@ -15,6 +15,8 @@ PERMISSIONS = {
     "vendors.approve": "Approve or reject vendors",
     "plans.edit": "Create and edit subscription plans",
     "promotions.edit": "Create and edit promotions",
+    "activities.manage": "Add and edit any activity",
+    "portal.preview": "Preview the portal as a customer, vendor or guest",
 }
 
 

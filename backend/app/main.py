@@ -1,12 +1,12 @@
 import re
-import secrets
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .access import seed_access
+from .auth import require_permission
 from .config import settings
 from .database import SessionLocal, get_db
 from .models import Activity, Area, Category
@@ -86,16 +86,6 @@ app.include_router(admin_router)
 app.include_router(vendors_router)
 
 
-def require_admin(x_admin_key: str | None = Header(default=None)):
-    expected = settings.admin_api_key
-    if (
-        not expected
-        or not x_admin_key
-        or not secrets.compare_digest(x_admin_key.encode(), expected.encode())
-    ):
-        raise HTTPException(status_code=403, detail="Admin key required")
-
-
 @app.get("/")
 def home():
     return {"message": "Hobbyo API is running"}
@@ -145,7 +135,7 @@ def list_activities(
     "/activities",
     response_model=ActivityOut,
     status_code=201,
-    dependencies=[Depends(require_admin)],
+    dependencies=[Depends(require_permission("activities.manage"))],
 )
 def create_activity(data: ActivityCreate, db: Session = Depends(get_db)):
     activity = Activity(**data.model_dump())
