@@ -13,6 +13,7 @@ const emptyForm = {
   min_age: "",
   max_age: "",
   fee: "",
+  fee_unit: "month",
 };
 
 export default function AdminActivities() {
@@ -56,6 +57,7 @@ export default function AdminActivities() {
           min_age: Number(form.min_age),
           max_age: Number(form.max_age),
           fee: Number(form.fee),
+          fee_unit: form.fee_unit,
         }),
       });
 
@@ -128,12 +130,17 @@ export default function AdminActivities() {
         />
         <input
           type="number"
-          placeholder="Monthly fee (₹)"
+          placeholder="Fee (₹)"
           required
           min={0}
           value={form.fee}
           onChange={(e) => updateForm("fee", e.target.value)}
         />
+        <select value={form.fee_unit} onChange={(e) => updateForm("fee_unit", e.target.value)}>
+          <option value="month">per month</option>
+          <option value="session">per session</option>
+          <option value="course">per course</option>
+        </select>
         <button type="submit">Add</button>
       </form>
       {message && <p>{message}</p>}

@@ -9,6 +9,9 @@ type Activity = {
   min_age: number;
   max_age: number;
   fee: number;
+  fee_unit: string;
+  vendor_name: string | null;
+  description: string | null;
   category_id: number | null;
 };
 
@@ -120,9 +123,11 @@ export default function Home() {
           <p>
             {categoryName(activity.category_id) &&
               `${categoryName(activity.category_id)} · `}
-            {activity.area} · Age {activity.min_age}-{activity.max_age} · ₹
-            {activity.fee}/month
+            {activity.area} · Age {activity.min_age}-{activity.max_age} ·{" "}
+            {activity.fee === 0 ? "Free" : `₹${activity.fee}/${activity.fee_unit}`}
           </p>
+          {activity.vendor_name && <p>By {activity.vendor_name}</p>}
+          {activity.description && <p>{activity.description}</p>}
         </div>
       ))}
     </section>

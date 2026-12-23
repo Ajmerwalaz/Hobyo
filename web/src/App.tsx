@@ -3,6 +3,9 @@ import AuthProvider from "./AuthProvider";
 import Layout from "./Layout";
 import RequireAccess from "./RequireAccess";
 import AdminActivities from "./pages/AdminActivities";
+import AdminCatalogue from "./pages/AdminCatalogue";
+import AdminReviewActivities from "./pages/AdminReviewActivities";
+import AdminSettings from "./pages/AdminSettings";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminVendorsPage from "./pages/AdminVendorsPage";
 import BecomeVendor from "./pages/BecomeVendor";
@@ -64,6 +67,31 @@ function App() {
               element={
                 <RequireAccess permission="activities.manage">
                   <AdminActivities />
+                </RequireAccess>
+              }
+            />
+
+            <Route
+              path="admin/review"
+              element={
+                <RequireAccess permission="activities.manage">
+                  <AdminReviewActivities />
+                </RequireAccess>
+              }
+            />
+            <Route
+              path="admin/catalogue"
+              element={
+                <RequireAccess permission="catalogue.manage">
+                  <AdminCatalogue />
+                </RequireAccess>
+              }
+            />
+            <Route
+              path="admin/settings"
+              element={
+                <RequireAccess permission="settings.edit">
+                  <AdminSettings />
                 </RequireAccess>
               }
             />

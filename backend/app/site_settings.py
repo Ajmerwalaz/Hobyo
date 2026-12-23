@@ -28,6 +28,11 @@ SETTINGS = {
         "help": "How long a new vendor's free trial lasts.",
         "type": "int", "default": "30", "public": False, "min": 0, "max": 365,
     },
+    "vendor_max_activities": {
+        "label": "Activities per vendor",
+        "help": "The most activities one vendor can list at the same time.",
+        "type": "int", "default": "10", "public": False, "min": 1, "max": 100,
+    },
     "grace_period_days": {
         "label": "Grace period after a subscription ends (days)",
         "help": "How long a vendor keeps access after their subscription ends.",

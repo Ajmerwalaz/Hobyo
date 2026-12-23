@@ -37,6 +37,20 @@ class Activity(Base):
     fee: Mapped[int]
     area_id: Mapped[int | None] = mapped_column(ForeignKey("areas.id"))
     category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id"))
+    vendor_id: Mapped[int | None] = mapped_column(
+        ForeignKey("vendors.id", ondelete="CASCADE"), index=True
+    )
+    # pending -> published -> paused, or rejected. Existing activities count as published.
+    status: Mapped[str] = mapped_column(String(20), server_default="published", index=True)
+    description: Mapped[str | None] = mapped_column(String(2000))
+    fee_unit: Mapped[str] = mapped_column(String(20), server_default="month")
+    rejection_reason: Mapped[str | None] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
 
 
 class User(Base):

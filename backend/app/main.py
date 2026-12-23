@@ -1,13 +1,14 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from .access import seed_access
 from .auth import require_permission
 from .config import settings
 from .database import SessionLocal, get_db
-from .models import Activity, Area, Category
+from .models import Activity, Area, Category, Vendor
+from .routes_activities import router as activities_router
 from .routes_admin import router as admin_router
 from .routes_catalogue import router as catalogue_router
 from .routes_auth import router as auth_router
@@ -81,6 +82,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(vendors_router)
+app.include_router(activities_router)
 app.include_router(catalogue_router)
 app.include_router(settings_router)
 
@@ -114,7 +116,14 @@ def list_activities(
     category_id: int | None = None,
     db: Session = Depends(get_db),
 ):
-    query = select(Activity).order_by(Activity.id)
+    # Visitors only see published activities, and never those of a suspended vendor
+    query = (
+        select(Activity, Vendor.business_name)
+        .outerjoin(Vendor, Vendor.id == Activity.vendor_id)
+        .where(Activity.status == "published")
+        .where(or_(Activity.vendor_id.is_(None), Vendor.status == "approved"))
+        .order_by(Activity.id)
+    )
 
     if area:
         query = query.where(Activity.area.ilike(f"%{area}%"))
@@ -127,7 +136,12 @@ def list_activities(
     if category_id is not None:
         query = query.where(Activity.category_id == category_id)
 
-    return db.scalars(query).all()
+    result = []
+    for activity, vendor_name in db.execute(query):
+        item = ActivityOut.model_validate(activity)
+        item.vendor_name = vendor_name
+        result.append(item)
+    return result
 
 
 @app.post(
