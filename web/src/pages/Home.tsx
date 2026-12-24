@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../authContext";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -15,10 +16,32 @@ type Activity = {
   category_id: number | null;
 };
 
+type Child = { id: number; name: string; birth_year: number };
 type Area = { id: number; city: string; name: string };
 type Category = { id: number; name: string; slug: string };
 
 export default function Home() {
+  const { token } = useAuth();
+  const [myChildren, setMyChildren] = useState<Child[]>([]);
+  const [childId, setChildId] = useState("");
+  const shownChildren = token ? myChildren : [];
+  const thisYear = new Date().getFullYear();
+
+  // Signed-in parents can pick one of their children to fill in the age
+  useEffect(() => {
+    if (!token) return;
+    let ignore = false;
+    fetch(`${API_URL}/children`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => {
+        if (!ignore) setMyChildren(data);
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, [token]);
+
   const [activities, setActivities] = useState<Activity[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -101,11 +124,31 @@ export default function Home() {
           </option>
         ))}
       </select>
+      {shownChildren.length > 0 && (
+        <select
+          value={childId}
+          onChange={(e) => {
+            setChildId(e.target.value);
+            const child = shownChildren.find((c) => String(c.id) === e.target.value);
+            setAge(child ? String(thisYear - child.birth_year) : "");
+          }}
+        >
+          <option value="">Choose a child</option>
+          {shownChildren.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name} ({thisYear - c.birth_year})
+            </option>
+          ))}
+        </select>
+      )}
       <input
         type="number"
         placeholder="Child's age"
         value={age}
-        onChange={(e) => setAge(e.target.value)}
+        onChange={(e) => {
+          setAge(e.target.value);
+          setChildId("");
+        }}
       />
       <input
         type="number"

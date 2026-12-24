@@ -12,6 +12,7 @@ import BecomeVendor from "./pages/BecomeVendor";
 import ForVendors from "./pages/ForVendors";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import MyChildren from "./pages/MyChildren";
 import VendorHome from "./pages/VendorHome";
 
 function App() {
@@ -31,6 +32,15 @@ function App() {
               element={
                 <RequireAccess>
                   <BecomeVendor />
+                </RequireAccess>
+              }
+            />
+
+            <Route
+              path="my-children"
+              element={
+                <RequireAccess>
+                  <MyChildren />
                 </RequireAccess>
               }
             />

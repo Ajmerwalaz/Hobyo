@@ -11,6 +11,7 @@ from .models import Activity, Area, Category, Vendor
 from .routes_activities import router as activities_router
 from .routes_admin import router as admin_router
 from .routes_catalogue import router as catalogue_router
+from .routes_children import router as children_router
 from .routes_auth import router as auth_router
 from .routes_settings import router as settings_router
 from .routes_vendors import router as vendors_router
@@ -84,6 +85,7 @@ app.include_router(admin_router)
 app.include_router(vendors_router)
 app.include_router(activities_router)
 app.include_router(catalogue_router)
+app.include_router(children_router)
 app.include_router(settings_router)
 
 

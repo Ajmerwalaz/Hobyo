@@ -40,6 +40,7 @@ export default function Layout() {
         </h1>
         <nav>
           <NavLink to="/">Find activities</NavLink>{" "}
+          {auth.token && auth.hasRole("customer") && <NavLink to="/my-children">My children</NavLink>}{" "}
           {!auth.hasRole("vendor") && <NavLink to="/for-vendors">For vendors</NavLink>}{" "}
           {auth.hasRole("vendor") && <NavLink to="/vendor">My vendor area</NavLink>}{" "}
           {auth.can("users.view") && <NavLink to="/admin/users">Users</NavLink>}{" "}

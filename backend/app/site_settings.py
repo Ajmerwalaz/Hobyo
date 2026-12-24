@@ -33,6 +33,11 @@ SETTINGS = {
         "help": "The most activities one vendor can list at the same time.",
         "type": "int", "default": "10", "public": False, "min": 1, "max": 100,
     },
+    "max_children_per_parent": {
+        "label": "Children per parent",
+        "help": "The most children one parent account can add.",
+        "type": "int", "default": "6", "public": False, "min": 1, "max": 20,
+    },
     "grace_period_days": {
         "label": "Grace period after a subscription ends (days)",
         "help": "How long a vendor keeps access after their subscription ends.",

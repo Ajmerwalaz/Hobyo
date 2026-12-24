@@ -166,3 +166,27 @@ class VendorActivityOut(BaseModel):
 class AdminActivityOut(VendorActivityOut):
     vendor_id: int | None = None
     vendor_name: str | None = None
+
+
+class ChildIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    birth_year: int = Field(ge=1900, le=2200)
+
+
+class ChildCreate(ChildIn):
+    guardian_confirmed: bool
+    consent_given: bool
+
+
+class ChildOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    birth_year: int
+    created_at: datetime
+
+
+class ConsentTextOut(BaseModel):
+    version: str
+    paragraphs: list[str]
