@@ -80,7 +80,7 @@ function Editor({ kind, title, token }: { kind: Kind; title: string; token: stri
           <li key={item.id}>
             {item.name}{" "}
             <button onClick={() => handleRename(item)}>Rename</button>{" "}
-            <button onClick={() => handleDelete(item)}>Delete</button>
+            <button className="danger" onClick={() => handleDelete(item)}>Delete</button>
           </li>
         ))}
       </ul>

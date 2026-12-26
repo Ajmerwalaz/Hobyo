@@ -10,7 +10,7 @@ export default function ForVendors() {
         live.
       </p>
       <p>
-        <Link to="/become-a-vendor">Apply as a vendor</Link>
+        <Link className="button primary" to="/become-a-vendor">Apply as a vendor</Link>
       </p>
     </section>
   );

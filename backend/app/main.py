@@ -10,6 +10,7 @@ from .database import SessionLocal, get_db
 from .models import Activity, Area, Category, Vendor
 from .routes_activities import router as activities_router
 from .routes_admin import router as admin_router
+from .routes_batches import router as batches_router
 from .routes_catalogue import router as catalogue_router
 from .routes_children import router as children_router
 from .routes_auth import router as auth_router
@@ -86,6 +87,7 @@ app.include_router(vendors_router)
 app.include_router(activities_router)
 app.include_router(catalogue_router)
 app.include_router(children_router)
+app.include_router(batches_router)
 app.include_router(settings_router)
 
 

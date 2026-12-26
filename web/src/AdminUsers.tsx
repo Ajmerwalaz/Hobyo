@@ -80,6 +80,7 @@ export default function AdminUsers({ token, canAssign }: Props) {
     <section>
       <h2>Users and roles</h2>
       {message && <p>{message}</p>}
+      <div className="table-wrap">
       <table>
         <thead>
           <tr>
@@ -100,7 +101,7 @@ export default function AdminUsers({ token, canAssign }: Props) {
                     <span key={role}>
                       {role}
                       {canAssign && (
-                        <button onClick={() => handleRevoke(user, role)}>×</button>
+                        <button className="danger" aria-label={`Remove ${role}`} onClick={() => handleRevoke(user, role)}>×</button>
                       )}{" "}
                     </span>
                   ))}
@@ -108,6 +109,7 @@ export default function AdminUsers({ token, canAssign }: Props) {
                 {canAssign && (
                   <td>
                     <select
+                      className="auto"
                       value={choice}
                       onChange={(e) =>
                         setPicked({ ...picked, [user.id]: e.target.value })
@@ -136,6 +138,7 @@ export default function AdminUsers({ token, canAssign }: Props) {
           })}
         </tbody>
       </table>
+      </div>
     </section>
   );
 }

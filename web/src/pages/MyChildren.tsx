@@ -110,7 +110,7 @@ export default function MyChildren() {
         <p key={child.id}>
           {child.name}, about {thisYear - child.birth_year} years old{" "}
           <button onClick={() => startEdit(child)}>Edit</button>{" "}
-          <button disabled={readOnly} onClick={() => handleDelete(child)}>
+          <button className="danger" disabled={readOnly} onClick={() => handleDelete(child)}>
             Delete
           </button>
         </p>
@@ -144,7 +144,7 @@ export default function MyChildren() {
             {consent.paragraphs.map((text, index) => (
               <p key={index}>{text}</p>
             ))}
-            <label>
+            <label className="check">
               <input
                 type="checkbox"
                 checked={guardian}
@@ -153,7 +153,7 @@ export default function MyChildren() {
               I am this child's parent or legal guardian, and I am 18 or older.
             </label>
             <br />
-            <label>
+            <label className="check">
               <input
                 type="checkbox"
                 checked={agree}

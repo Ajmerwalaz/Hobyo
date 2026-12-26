@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { useAuth } from "../authContext";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -46,23 +47,37 @@ export default function VendorHome() {
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
+  const [listError, setListError] = useState("");
   const [reload, setReload] = useState(0);
 
+  // Areas and categories: public lists, loaded on their own
+  useEffect(() => {
+    let ignore = false;
+    Promise.all([
+      fetch(`${API_URL}/areas`).then((r) => (r.ok ? r.json() : Promise.reject())),
+      fetch(`${API_URL}/categories`).then((r) => (r.ok ? r.json() : Promise.reject())),
+    ])
+      .then(([areaData, categoryData]) => {
+        if (ignore) return;
+        setAreas(Array.isArray(areaData) ? areaData : []);
+        setCategories(Array.isArray(categoryData) ? categoryData : []);
+      })
+      .catch(() => {
+        if (!ignore) setListError("Could not load the area and category lists");
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // The vendor's own activities
   useEffect(() => {
     if (!token) return;
     let ignore = false;
-    Promise.all([
-      fetch(`${API_URL}/vendor/activities`, {
-        headers: { Authorization: `Bearer ${token}` },
-      }).then((r) => (r.ok ? r.json() : Promise.reject())),
-      fetch(`${API_URL}/areas`).then((r) => r.json()),
-      fetch(`${API_URL}/categories`).then((r) => r.json()),
-    ])
-      .then(([activityData, areaData, categoryData]) => {
-        if (ignore) return;
-        setActivities(activityData);
-        setAreas(areaData);
-        setCategories(categoryData);
+    fetch(`${API_URL}/vendor/activities`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => {
+        if (!ignore) setActivities(data);
       })
       .catch(() => {
         if (!ignore) setMessage("Could not load your activities");
@@ -151,12 +166,14 @@ export default function VendorHome() {
     <section>
       <h2>Your activities</h2>
       {message && <p>{message}</p>}
+      {listError && <p className="error-banner">{listError}</p>}
       {activities.length === 0 && <p>You have not added any activities yet.</p>}
 
       {activities.map((a) => (
-        <div key={a.id}>
+        <div key={a.id} className="card">
           <h3>
-            {a.name} ({statusText[a.status] ?? a.status})
+            {a.name}
+            <span className={`badge badge-${a.status}`}>{statusText[a.status] ?? a.status}</span>
           </h3>
           <p>
             {a.area} · Age {a.min_age}-{a.max_age} · ₹{a.fee}/{a.fee_unit}
@@ -165,6 +182,7 @@ export default function VendorHome() {
             <p>Reason: {a.rejection_reason}. Edit it and save to send it again.</p>
           )}
           <button onClick={() => startEdit(a)}>Edit</button>{" "}
+          <Link className="button" to={`/vendor/activities/${a.id}/batches`}>Batches</Link>{" "}
           {a.status === "published" && (
             <button disabled={readOnly} onClick={() => call("POST", `/${a.id}/pause`)}>
               Pause
@@ -176,7 +194,7 @@ export default function VendorHome() {
             </button>
           )}{" "}
           {a.status !== "published" && (
-            <button disabled={readOnly} onClick={() => handleDelete(a)}>
+            <button className="danger" disabled={readOnly} onClick={() => handleDelete(a)}>
               Delete
             </button>
           )}

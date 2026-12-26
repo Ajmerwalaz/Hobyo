@@ -102,77 +102,96 @@ export default function Home() {
 
   return (
     <section>
-      <h2>Find activities</h2>
-      <input
-        placeholder="Search by name"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-        <option value="">All categories</option>
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
-      <select value={area} onChange={(e) => setArea(e.target.value)}>
-        <option value="">All areas</option>
-        {areas.map((a) => (
-          <option key={a.id} value={a.name}>
-            {a.name}
-          </option>
-        ))}
-      </select>
-      {shownChildren.length > 0 && (
-        <select
-          value={childId}
-          onChange={(e) => {
-            setChildId(e.target.value);
-            const child = shownChildren.find((c) => String(c.id) === e.target.value);
-            setAge(child ? String(thisYear - child.birth_year) : "");
-          }}
-        >
-          <option value="">Choose a child</option>
-          {shownChildren.map((c) => (
+      <div className="hero">
+        <h2>Find the right class for your child</h2>
+        <p>Dance, chess, robotics, art and more, from local teachers near you.</p>
+      </div>
+
+      <div className="filters">
+        <input
+          placeholder="Search by name"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+          <option value="">All categories</option>
+          {categories.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name} ({thisYear - c.birth_year})
+              {c.name}
             </option>
           ))}
         </select>
+        <select value={area} onChange={(e) => setArea(e.target.value)}>
+          <option value="">All areas</option>
+          {areas.map((a) => (
+            <option key={a.id} value={a.name}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+        {shownChildren.length > 0 && (
+          <select
+            value={childId}
+            onChange={(e) => {
+              setChildId(e.target.value);
+              const child = shownChildren.find((c) => String(c.id) === e.target.value);
+              setAge(child ? String(thisYear - child.birth_year) : "");
+            }}
+          >
+            <option value="">Choose a child</option>
+            {shownChildren.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} ({thisYear - c.birth_year})
+              </option>
+            ))}
+          </select>
+        )}
+        <input
+          type="number"
+          placeholder="Child's age"
+          value={age}
+          onChange={(e) => {
+            setAge(e.target.value);
+            setChildId("");
+          }}
+        />
+        <input
+          type="number"
+          placeholder="Max fee (₹)"
+          value={maxFee}
+          onChange={(e) => setMaxFee(e.target.value)}
+        />
+      </div>
+
+      {error && <p className="error-banner">{error}</p>}
+      {!error && activities.length === 0 && (
+        <p className="muted">No activities match your search. Try changing the filters.</p>
       )}
-      <input
-        type="number"
-        placeholder="Child's age"
-        value={age}
-        onChange={(e) => {
-          setAge(e.target.value);
-          setChildId("");
-        }}
-      />
-      <input
-        type="number"
-        placeholder="Max fee (₹)"
-        value={maxFee}
-        onChange={(e) => setMaxFee(e.target.value)}
-      />
 
-      {error && <p>{error}</p>}
-      {!error && activities.length === 0 && <p>No activities found</p>}
-
-      {activities.map((activity) => (
-        <div key={activity.id}>
-          <h3>{activity.name}</h3>
-          <p>
-            {categoryName(activity.category_id) &&
-              `${categoryName(activity.category_id)} · `}
-            {activity.area} · Age {activity.min_age}-{activity.max_age} ·{" "}
-            {activity.fee === 0 ? "Free" : `₹${activity.fee}/${activity.fee_unit}`}
-          </p>
-          {activity.vendor_name && <p>By {activity.vendor_name}</p>}
-          {activity.description && <p>{activity.description}</p>}
-        </div>
-      ))}
+      <div className="grid">
+        {activities.map((activity) => (
+          <article className="card" key={activity.id}>
+            <div className="chips">
+              {categoryName(activity.category_id) && (
+                <span className="chip">{categoryName(activity.category_id)}</span>
+              )}
+              <span className="chip accent">
+                Age {activity.min_age}-{activity.max_age}
+              </span>
+            </div>
+            <h3>{activity.name}</h3>
+            {activity.vendor_name && <p className="muted">By {activity.vendor_name}</p>}
+            {activity.description && <p className="clamp">{activity.description}</p>}
+            <p className="muted">{activity.area}</p>
+            <p className="price">
+              {activity.fee === 0 ? "Free" : `₹${activity.fee}`}
+              {activity.fee > 0 && (
+                <span className="muted"> / {activity.fee_unit}</span>
+              )}
+            </p>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }

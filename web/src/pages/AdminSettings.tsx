@@ -69,10 +69,11 @@ export default function AdminSettings() {
       <h2>Site settings</h2>
       {loadError && <p>{loadError}</p>}
       {settings.map((setting) => (
-        <div key={setting.key}>
+        <div key={setting.key} className="card">
           <h3>{setting.label}</h3>
           <p>{setting.help}</p>
           <input
+            className="auto"
             type={setting.type === "int" ? "number" : "text"}
             value={edits[setting.key] ?? setting.value}
             onChange={(e) => setEdits({ ...edits, [setting.key]: e.target.value })}

@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from .auth import get_current_user
 from .consent import CONSENT_PARAGRAPHS, CONSENT_PURPOSE, CONSENT_VERSION
 from .database import get_db
-from .models import AuditLog, Child, Consent, User
+from .enrolments import release
+from .models import AuditLog, Child, Consent, Enrollment, User
 from .schemas import ChildCreate, ChildIn, ChildOut, ConsentTextOut
 from .site_settings import get_int_setting
 
@@ -118,6 +119,14 @@ def delete_child(
         .where(Consent.child_id == child.id, Consent.withdrawn_at.is_(None))
         .values(withdrawn_at=datetime.now(timezone.utc))
     )
+    # Free their places first, so the next waiting child gets the seat
+    open_places = db.scalars(
+        select(Enrollment).where(
+            Enrollment.child_id == child.id, Enrollment.status.in_(("active", "waitlisted"))
+        )
+    ).all()
+    for place in open_places:
+        release(db, place)
     audit(db, user, "child.delete", child.id)
     db.delete(child)
     db.commit()

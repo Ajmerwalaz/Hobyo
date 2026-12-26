@@ -13,12 +13,11 @@ import ForVendors from "./pages/ForVendors";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import MyChildren from "./pages/MyChildren";
+import VendorBatches from "./pages/VendorBatches";
 import VendorHome from "./pages/VendorHome";
 
-function App() {
+export function AppRoutes() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
         <Routes>
           <Route element={<Layout />}>
             {/* Anyone */}
@@ -51,6 +50,15 @@ function App() {
               element={
                 <RequireAccess role="vendor">
                   <VendorHome />
+                </RequireAccess>
+              }
+            />
+
+            <Route
+              path="vendor/activities/:activityId/batches"
+              element={
+                <RequireAccess role="vendor">
+                  <VendorBatches />
                 </RequireAccess>
               }
             />
@@ -109,6 +117,14 @@ function App() {
             <Route path="*" element={<p>Page not found.</p>} />
           </Route>
         </Routes>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
       </AuthProvider>
     </BrowserRouter>
   );

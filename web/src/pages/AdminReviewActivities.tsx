@@ -70,7 +70,7 @@ export default function AdminReviewActivities() {
   return (
     <section>
       <h2>Review activities</h2>
-      <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+      <select className="auto" value={filter} onChange={(e) => setFilter(e.target.value)}>
         <option value="pending">Waiting for approval</option>
         <option value="published">Live</option>
         <option value="paused">Paused</option>
@@ -80,9 +80,10 @@ export default function AdminReviewActivities() {
       {message && <p>{message}</p>}
       {items.length === 0 && <p>Nothing in this list.</p>}
       {items.map((item) => (
-        <div key={item.id}>
+        <div key={item.id} className="card">
           <h3>
-            {item.name} ({item.status})
+            {item.name}
+            <span className={`badge badge-${item.status}`}>{item.status}</span>
           </h3>
           <p>
             By {item.vendor_name ?? "Hobbyo"} · {item.area} · Age {item.min_age}-
@@ -96,7 +97,7 @@ export default function AdminReviewActivities() {
           {(item.status === "pending" ||
             item.status === "published" ||
             item.status === "paused") && (
-            <button onClick={() => act(item.id, "reject")}>Reject</button>
+            <button className="danger" onClick={() => act(item.id, "reject")}>Reject</button>
           )}
         </div>
       ))}

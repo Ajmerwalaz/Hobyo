@@ -69,7 +69,7 @@ export default function AdminVendors({ token }: { token: string }) {
   return (
     <section>
       <h2>Vendor applications</h2>
-      <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+      <select className="auto" value={filter} onChange={(e) => setFilter(e.target.value)}>
         <option value="pending">Pending</option>
         <option value="approved">Approved</option>
         <option value="rejected">Rejected</option>
@@ -79,9 +79,10 @@ export default function AdminVendors({ token }: { token: string }) {
       {message && <p>{message}</p>}
       {vendors.length === 0 && <p>No vendors in this list.</p>}
       {vendors.map((v) => (
-        <div key={v.id}>
+        <div key={v.id} className="card">
           <h3>
-            {v.business_name} ({v.status})
+            {v.business_name}
+            <span className={`badge badge-${v.status}`}>{v.status}</span>
           </h3>
           <p>
             {v.vendor_type} · {v.owner_email}
@@ -95,10 +96,10 @@ export default function AdminVendors({ token }: { token: string }) {
             <button onClick={() => act(v.id, "approve")}>Approve</button>
           )}
           {v.status === "pending" && (
-            <button onClick={() => act(v.id, "reject")}>Reject</button>
+            <button className="danger" onClick={() => act(v.id, "reject")}>Reject</button>
           )}
           {v.status === "approved" && (
-            <button onClick={() => act(v.id, "suspend")}>Suspend</button>
+            <button className="danger" onClick={() => act(v.id, "suspend")}>Suspend</button>
           )}
         </div>
       ))}
