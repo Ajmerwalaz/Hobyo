@@ -3,6 +3,7 @@ import { createContext, useContext } from "react";
 export type Me = {
   id: string;
   email: string | null;
+  full_name: string | null;
   roles: string[];
   permissions: string[];
 };

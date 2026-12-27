@@ -1,11 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation } from "react-router";
+import { Navigate } from "react-router";
 import { useAuth } from "../authContext";
 
 export default function Login() {
   const auth = useAuth();
-  const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/";
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");

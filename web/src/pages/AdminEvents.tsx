@@ -78,7 +78,7 @@ export default function AdminEvents() {
             </div>
 
             {ev.poster_url && (
-              <div style={{ maxH: "200px", overflow: "hidden", borderRadius: "8px", background: "#f1f5f9" }}>
+              <div style={{ maxHeight: "200px", overflow: "hidden", borderRadius: "8px", background: "#f1f5f9" }}>
                 <img src={ev.poster_url} alt={ev.title} style={{ width: "100%", maxHeight: "180px", objectFit: "cover" }} />
               </div>
             )}

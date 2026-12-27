@@ -1,17 +1,7 @@
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useAuth } from "../authContext";
 
 const API_URL = import.meta.env.VITE_API_URL;
-
-type SiteEvent = {
-  id: number;
-  title: string;
-  poster_url: string | null;
-  join_link: string | null;
-  description: string;
-  status: string;
-  created_at: string;
-};
 
 export default function SubmitEvent() {
   const { token } = useAuth();
