@@ -19,6 +19,8 @@ PERMISSIONS = {
     "portal.preview": "Preview the portal as a customer, vendor or guest",
     "catalogue.manage": "Add, rename and delete areas and categories",
     "settings.edit": "Change site settings",
+    "users.disable": "Disable and re-enable user accounts",
+    "users.delete": "Permanently delete user accounts",
 }
 
 

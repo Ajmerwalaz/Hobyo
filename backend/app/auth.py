@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from .config import settings
 from .database import get_db
-from .models import Permission, Role, RolePermission, User, UserRole
+from .models import DeletedAccount, Permission, Role, RolePermission, User, UserRole
 
 _jwks_client: PyJWKClient | None = None
 
@@ -55,14 +55,12 @@ def get_current_user(
     user = db.get(User, user_id)
 
     if user is None:
-        # First time we see this person: create their profile as a customer
+        if db.get(DeletedAccount, user_id) is not None:
+            raise HTTPException(status_code=401, detail="This account has been deleted")
+        # First time we see this person: create their profile without a default role
         user = User(id=user_id, email=claims.get("email"))
         db.add(user)
-        customer = db.scalar(select(Role).where(Role.name == "customer"))
         try:
-            db.flush()
-            if customer:
-                db.add(UserRole(user_id=user_id, role_id=customer.id))
             db.commit()
         except IntegrityError:
             db.rollback()  # another request created it first
@@ -104,3 +102,19 @@ def require_permission(code: str):
         return user
 
     return checker
+
+
+def require_role(name: str, label: str):
+    """Only people who hold this role. A person must have the role assigned to use these routes."""
+
+    def checker(
+        user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    ) -> User:
+        if name not in user_roles(db, user.id):
+            raise HTTPException(status_code=403, detail=f"{label} access required")
+        return user
+
+    return checker
+
+
+require_customer = require_role("customer", "Parent")

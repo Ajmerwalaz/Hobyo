@@ -70,10 +70,29 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     return error ? error.message : "";
   }, []);
 
-  const signUp = useCallback(async (email: string, password: string) => {
+  const signUp = useCallback(async (email: string, password: string, role: "customer" | "vendor", fullName: string) => {
     if (!supabase) return "Login is switched off";
-    const { error } = await supabase.auth.signUp({ email, password });
-    return error ? error.message : "";
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) return error.message;
+    if (data.session?.access_token) {
+      try {
+        const res = await fetch(`${API_URL}/auth/role`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${data.session.access_token}`,
+          },
+          body: JSON.stringify({ role, full_name: fullName }),
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          return errData.detail || "Account created, but failed to assign role";
+        }
+      } catch {
+        return "Account created, but network error occurred while assigning role";
+      }
+    }
+    return "";
   }, []);
 
   const setPreview = useCallback((mode: PreviewMode | null) => {

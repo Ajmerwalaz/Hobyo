@@ -8,6 +8,7 @@ from .auth import require_permission
 from .config import settings
 from .database import SessionLocal, get_db
 from .models import Activity, Area, Category, Vendor
+from .routes_accounts import router as accounts_router
 from .routes_activities import router as activities_router
 from .routes_admin import router as admin_router
 from .routes_batches import router as batches_router
@@ -16,6 +17,7 @@ from .routes_children import router as children_router
 from .routes_auth import router as auth_router
 from .routes_settings import router as settings_router
 from .routes_vendors import router as vendors_router
+from .routes_events import router as events_router
 from .site_settings import seed_settings
 from .utils import slugify
 from .schemas import ActivityCreate, ActivityOut, AreaOut, CategoryOut
@@ -82,6 +84,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(accounts_router)
 app.include_router(admin_router)
 app.include_router(vendors_router)
 app.include_router(activities_router)
@@ -89,6 +92,7 @@ app.include_router(catalogue_router)
 app.include_router(children_router)
 app.include_router(batches_router)
 app.include_router(settings_router)
+app.include_router(events_router)
 
 
 @app.get("/")

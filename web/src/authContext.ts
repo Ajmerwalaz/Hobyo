@@ -19,7 +19,7 @@ export type AuthState = {
   hasRole: (role: string) => boolean;
   can: (permission: string) => boolean;
   signIn: (email: string, password: string) => Promise<string>; // "" means success
-  signUp: (email: string, password: string) => Promise<string>;
+  signUp: (email: string, password: string, role: "customer" | "vendor", fullName: string) => Promise<string>;
   signOut: () => Promise<void>;
   reloadMe: () => void;
   canPreview: boolean; // may use "view as" (needs the portal.preview permission)

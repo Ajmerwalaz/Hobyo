@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { useAuth } from "../authContext";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -19,17 +20,36 @@ type Activity = {
 type Child = { id: number; name: string; birth_year: number };
 type Area = { id: number; city: string; name: string };
 type Category = { id: number; name: string; slug: string };
+type SiteEvent = {
+  id: number;
+  title: string;
+  poster_url: string | null;
+  join_link: string | null;
+  description: string;
+};
 
 export default function Home() {
-  const { token } = useAuth();
+  const { token, hasRole } = useAuth();
+  const isParent = hasRole("customer");
+  const isVendor = hasRole("vendor");
   const [myChildren, setMyChildren] = useState<Child[]>([]);
   const [childId, setChildId] = useState("");
-  const shownChildren = token ? myChildren : [];
+  const shownChildren = token && isParent ? myChildren : [];
   const thisYear = new Date().getFullYear();
+
+  const [events, setEvents] = useState<SiteEvent[]>([]);
+
+  // Load approved events/news for the marquee
+  useEffect(() => {
+    fetch(`${API_URL}/events`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => setEvents(data))
+      .catch(() => {});
+  }, []);
 
   // Signed-in parents can pick one of their children to fill in the age
   useEffect(() => {
-    if (!token) return;
+    if (!token || !isParent) return;
     let ignore = false;
     fetch(`${API_URL}/children`, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -40,7 +60,7 @@ export default function Home() {
     return () => {
       ignore = true;
     };
-  }, [token]);
+  }, [token, isParent]);
 
   const [activities, setActivities] = useState<Activity[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
@@ -76,7 +96,6 @@ export default function Home() {
     if (age) params.set("age", age);
     if (maxFee) params.set("max_fee", maxFee);
 
-    // Ignore the answer if a newer search has already started
     let ignore = false;
 
     fetch(`${API_URL}/activities?${params}`)
@@ -102,9 +121,43 @@ export default function Home() {
 
   return (
     <section>
-      <div className="hero">
-        <h2>Find the right class for your child</h2>
-        <p>Dance, chess, robotics, art and more, from local teachers near you.</p>
+      {/* Trending News / Events Ticker Marquee */}
+      {events.length > 0 && (
+        <div className="trending-ticker-wrap">
+          <div className="trending-label">🔥 Trending Events & News</div>
+          <div className="trending-ticker">
+            <div className="trending-track">
+              {events.concat(events).map((ev, i) => (
+                <div key={`${ev.id}-${i}`} className="trending-card">
+                  {ev.poster_url && (
+                    <img src={ev.poster_url} alt={ev.title} className="trending-poster" />
+                  )}
+                  <div className="trending-content">
+                    <h4>{ev.title}</h4>
+                    <p>{ev.description}</p>
+                    {ev.join_link && (
+                      <a href={ev.join_link} target="_blank" rel="noreferrer" className="button primary" style={{ minHeight: "30px", padding: "0 10px", fontSize: "0.8rem", marginTop: "4px" }}>
+                        Join / Register →
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="hero" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
+        <div>
+          <h2>Find the right class for your child</h2>
+          <p>Dance, chess, robotics, art and more, from local teachers near you.</p>
+        </div>
+        {token && (isParent || isVendor) && (
+          <Link to="/submit-event" className="button primary" style={{ background: "var(--accent)", borderColor: "var(--accent)" }}>
+            + Submit Event / News
+          </Link>
+        )}
       </div>
 
       <div className="filters">

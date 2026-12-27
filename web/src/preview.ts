@@ -15,7 +15,7 @@ export function applyPreview(real: Real, preview: PreviewMode | null) {
   if (previewing === "customer" && real.me) {
     me = { ...real.me, roles: ["customer"], permissions: [] };
   } else if (previewing === "vendor" && real.me) {
-    me = { ...real.me, roles: ["customer", "vendor"], permissions: [] };
+    me = { ...real.me, roles: ["vendor"], permissions: [] };
   } else if (previewing === "guest") {
     me = null;
     token = null;

@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     admin_api_key: str = ""
     supabase_url: str = ""
+    supabase_secret_key: str = ""  # server only. Never put this in the website.
 
     @property
     def cors_origin_list(self) -> list[str]:

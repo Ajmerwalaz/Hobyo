@@ -1,0 +1,89 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from .auth import get_current_user, require_permission, require_role
+from .database import get_db
+from .models import SiteEvent, User
+from .schemas import EventCreate, EventOut
+
+router = APIRouter()
+
+
+@router.get("/events", response_model=list[EventOut])
+def list_approved_events(db: Session = Depends(get_db)):
+    return db.scalars(
+        select(SiteEvent).where(SiteEvent.status == "approved").order_by(SiteEvent.created_at.desc())
+    ).all()
+
+
+@router.post("/events", response_model=EventOut, status_code=201)
+def submit_event(
+    body: EventCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    event = SiteEvent(
+        title=body.title.strip(),
+        poster_url=body.poster_url,
+        join_link=body.join_link,
+        description=body.description.strip(),
+        submitter_id=user.id,
+        status="pending",
+    )
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+    return event
+
+
+@router.get(
+    "/admin/events",
+    response_model=list[EventOut],
+    dependencies=[Depends(require_permission("activities.manage"))],
+)
+def admin_list_events(db: Session = Depends(get_db)):
+    return db.scalars(select(SiteEvent).order_by(SiteEvent.created_at.desc())).all()
+
+
+@router.post(
+    "/admin/events/{event_id}/approve",
+    response_model=EventOut,
+    dependencies=[Depends(require_permission("activities.manage"))],
+)
+def approve_event(event_id: int, db: Session = Depends(get_db)):
+    event = db.get(SiteEvent, event_id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    event.status = "approved"
+    db.commit()
+    db.refresh(event)
+    return event
+
+
+@router.post(
+    "/admin/events/{event_id}/reject",
+    response_model=EventOut,
+    dependencies=[Depends(require_permission("activities.manage"))],
+)
+def reject_event(event_id: int, db: Session = Depends(get_db)):
+    event = db.get(SiteEvent, event_id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    event.status = "rejected"
+    db.commit()
+    db.refresh(event)
+    return event
+
+
+@router.delete(
+    "/admin/events/{event_id}",
+    status_code=204,
+    dependencies=[Depends(require_permission("activities.manage"))],
+)
+def delete_event(event_id: int, db: Session = Depends(get_db)):
+    event = db.get(SiteEvent, event_id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    db.delete(event)
+    db.commit()

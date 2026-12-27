@@ -17,8 +17,8 @@ def audit(db: Session, actor_id: uuid.UUID, action: str, vendor: Vendor, detail:
     db.add(AuditLog(actor_id=actor_id, action=action, target=str(vendor.id), detail=detail))
 
 
-def set_vendor_role(db: Session, user_id: uuid.UUID, grant: bool, actor_id: uuid.UUID):
-    role = db.scalar(select(Role).where(Role.name == "vendor"))
+def set_role(db: Session, user_id: uuid.UUID, role_name: str, grant: bool, actor_id: uuid.UUID):
+    role = db.scalar(select(Role).where(Role.name == role_name))
     if role is None:
         return
     link = db.get(UserRole, (user_id, role.id))
@@ -26,6 +26,13 @@ def set_vendor_role(db: Session, user_id: uuid.UUID, grant: bool, actor_id: uuid
         db.add(UserRole(user_id=user_id, role_id=role.id, granted_by=actor_id))
     if not grant and link is not None:
         db.delete(link)
+
+
+def set_vendor_role(db: Session, user_id: uuid.UUID, grant: bool, actor_id: uuid.UUID):
+    """Approving makes someone a vendor and takes the parent role away, so the two stay
+    separate. Suspending reverses it. An admin can still give someone both roles by hand."""
+    set_role(db, user_id, "vendor", grant, actor_id)
+    set_role(db, user_id, "customer", not grant, actor_id)
 
 
 def get_vendor_or_404(db: Session, vendor_id: int) -> Vendor:

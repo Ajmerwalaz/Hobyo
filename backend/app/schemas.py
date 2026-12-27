@@ -61,6 +61,7 @@ class AdminUserOut(BaseModel):
     id: uuid.UUID
     email: str | None = None
     roles: list[str]
+    is_active: bool = True
 
 
 class RoleOut(BaseModel):
@@ -292,6 +293,22 @@ class MyEnrollmentOut(BaseModel):
 class StudentOut(BaseModel):
     enrollment_id: int
     child_name: str
+
+
+class EventCreate(BaseModel):
+    title: str = Field(min_length=2, max_length=150)
+    poster_url: str | None = Field(default=None, max_length=500)
+    join_link: str | None = Field(default=None, max_length=500)
+    description: str = Field(min_length=5, max_length=2000)
+
+
+class EventOut(EventCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    submitter_id: uuid.UUID | None = None
+    status: str
+    created_at: datetime
     approx_age: int
     status: str
     joined_at: datetime

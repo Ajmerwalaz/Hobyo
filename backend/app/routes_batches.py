@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
-from .auth import get_current_user
+from .auth import require_customer
 from .database import get_db
 from .enrolments import (
     admission,
@@ -329,7 +329,7 @@ def age_fits(child: Child, activity: Activity) -> bool:
 def enroll(
     batch_id: int,
     body: EnrollIn,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_customer),
     db: Session = Depends(get_db),
 ):
     child = db.get(Child, body.child_id)
@@ -384,7 +384,7 @@ def enroll(
 
 
 @router.get("/my/enrollments", response_model=list[MyEnrollmentOut])
-def my_enrollments(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def my_enrollments(user: User = Depends(require_customer), db: Session = Depends(get_db)):
     rows = db.execute(
         select(Enrollment, Batch, Activity, Child, Vendor.business_name)
         .join(Batch, Batch.id == Enrollment.batch_id)
@@ -415,7 +415,7 @@ def my_enrollments(user: User = Depends(get_current_user), db: Session = Depends
 @router.post("/my/enrollments/{enrollment_id}/cancel", status_code=204)
 def cancel_my_enrollment(
     enrollment_id: int,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_customer),
     db: Session = Depends(get_db),
 ):
     enrollment = db.get(Enrollment, enrollment_id)

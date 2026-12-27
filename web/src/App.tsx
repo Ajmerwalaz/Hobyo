@@ -2,8 +2,11 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import AuthProvider from "./AuthProvider";
 import Layout from "./Layout";
 import RequireAccess from "./RequireAccess";
+import Account from "./pages/Account";
 import AdminActivities from "./pages/AdminActivities";
 import AdminCatalogue from "./pages/AdminCatalogue";
+import AdminEvents from "./pages/AdminEvents";
+import SubmitEvent from "./pages/SubmitEvent";
 import AdminReviewActivities from "./pages/AdminReviewActivities";
 import AdminSettings from "./pages/AdminSettings";
 import AdminUsersPage from "./pages/AdminUsersPage";
@@ -40,6 +43,23 @@ export function AppRoutes() {
               element={
                 <RequireAccess>
                   <MyChildren />
+                </RequireAccess>
+              }
+            />
+
+            <Route
+              path="account"
+              element={
+                <RequireAccess>
+                  <Account />
+                </RequireAccess>
+              }
+            />
+            <Route
+              path="submit-event"
+              element={
+                <RequireAccess>
+                  <SubmitEvent />
                 </RequireAccess>
               }
             />
@@ -94,6 +114,14 @@ export function AppRoutes() {
               element={
                 <RequireAccess permission="activities.manage">
                   <AdminReviewActivities />
+                </RequireAccess>
+              }
+            />
+            <Route
+              path="admin/events"
+              element={
+                <RequireAccess permission="activities.manage">
+                  <AdminEvents />
                 </RequireAccess>
               }
             />

@@ -13,7 +13,9 @@ router = APIRouter(prefix="/admin")
 
 
 def admin_user(db: Session, user: User) -> AdminUserOut:
-    return AdminUserOut(id=user.id, email=user.email, roles=user_roles(db, user.id))
+    return AdminUserOut(
+        id=user.id, email=user.email, roles=user_roles(db, user.id), is_active=user.is_active
+    )
 
 
 def find_user_and_role(db: Session, user_id: uuid.UUID, role_name: str):

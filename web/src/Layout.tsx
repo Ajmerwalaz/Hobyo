@@ -73,6 +73,9 @@ export default function Layout() {
                 <NavLink to="/admin/review">Review activities</NavLink>
               )}
               {auth.can("activities.manage") && (
+                <NavLink to="/admin/events">Review events</NavLink>
+              )}
+              {auth.can("activities.manage") && (
                 <NavLink to="/admin/activities">Add activities</NavLink>
               )}
               {auth.can("catalogue.manage") && (
@@ -102,8 +105,19 @@ export default function Layout() {
               )}
               {auth.token ? (
                 <>
-                  <span className="who">
-                    <span className="email">{auth.email}</span>
+                  <span className="who" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                    <Link to="/account" style={{ display: "inline-flex", alignItems: "center", gap: "8px", textDecoration: "none", color: "var(--ink)" }}>
+                      <span style={{
+                        width: "34px", height: "34px", borderRadius: "50%", background: "var(--primary-soft)",
+                        color: "var(--primary-dark)", display: "inline-flex", alignItems: "center", justifyContent: "center",
+                        fontWeight: 700, fontSize: "0.95rem", boxShadow: "0 2px 4px rgba(11, 127, 114, 0.15)"
+                      }}>
+                        {(auth.me?.full_name || auth.email || "U").charAt(0).toUpperCase()}
+                      </span>
+                      <span style={{ fontWeight: 600, color: "var(--ink)" }}>
+                        {auth.me?.full_name || auth.email}
+                      </span>
+                    </Link>
                     {auth.me && <span className="role-badge">{roleLabel}</span>}
                   </span>
                   <button type="button" onClick={() => auth.signOut()}>

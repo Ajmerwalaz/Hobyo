@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from .auth import get_current_user
+from .auth import require_customer
 from .consent import CONSENT_PARAGRAPHS, CONSENT_PURPOSE, CONSENT_VERSION
 from .database import get_db
 from .enrolments import release
@@ -44,14 +44,14 @@ def consent_text():
 
 
 @router.get("/children", response_model=list[ChildOut])
-def my_children(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def my_children(user: User = Depends(require_customer), db: Session = Depends(get_db)):
     return db.scalars(select(Child).where(Child.parent_id == user.id).order_by(Child.id)).all()
 
 
 @router.post("/children", response_model=ChildOut, status_code=201)
 def add_child(
     body: ChildCreate,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_customer),
     db: Session = Depends(get_db),
 ):
     if not (body.guardian_confirmed and body.consent_given):
@@ -90,7 +90,7 @@ def add_child(
 def edit_child(
     child_id: int,
     body: ChildIn,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_customer),
     db: Session = Depends(get_db),
 ):
     child = own_child(db, user, child_id)
@@ -108,7 +108,7 @@ def edit_child(
 @router.delete("/children/{child_id}", status_code=204)
 def delete_child(
     child_id: int,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_customer),
     db: Session = Depends(get_db),
 ):
     child = own_child(db, user, child_id)

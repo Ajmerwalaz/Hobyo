@@ -260,3 +260,33 @@ class Enrollment(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class DeletedAccount(Base):
+    """Ids of deleted accounts only (no personal details). A login token stays valid for a
+    while after deletion, and this stops it from quietly creating a new profile."""
+
+    __tablename__ = "deleted_accounts"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    deleted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class SiteEvent(Base):
+    __tablename__ = "site_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(150))
+    poster_url: Mapped[str | None] = mapped_column(String(500))
+    join_link: Mapped[str | None] = mapped_column(String(500))
+    description: Mapped[str] = mapped_column(String(2000))
+    submitter_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    # pending | approved | rejected
+    status: Mapped[str] = mapped_column(String(20), server_default="pending", index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

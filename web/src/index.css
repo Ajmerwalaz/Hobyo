@@ -81,7 +81,43 @@ ul { padding-left: 1.2rem; }
 .site-footer { border-top: 1px solid var(--line); background: var(--surface); text-align: center; padding: 18px 16px; color: var(--muted); font-size: 0.92rem; }
 .site-footer p { margin: 4px 0; }
 
-/* ---------- Buttons ---------- */
+/* ---------- Modern UI Refinements ---------- */
+body {
+  background: #f8fafc;
+  color: #0f172a;
+}
+.site-header {
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.9);
+}
+button, a.button {
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+button:hover:not(:disabled), a.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(11, 127, 114, 0.15);
+}
+.card {
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02) !important;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05) !important;
+}
+input, select, textarea {
+  border-radius: 10px !important;
+  border: 1.5px solid #cbd5e1 !important;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(11, 127, 114, 0.15) !important;
+}
 button {
   font: inherit; font-weight: 700; min-height: 44px; padding: 0 20px; border-radius: 999px;
   border: 1.5px solid var(--primary); background: var(--surface); color: var(--primary-dark);
@@ -132,7 +168,86 @@ legend { font-weight: 700; padding: 0 6px; }
 .badge-paused, .badge-completed { background: #eceff3; color: var(--muted); }
 .badge-rejected, .badge-suspended, .badge-cancelled { background: var(--danger-soft); color: var(--danger); }
 
-/* ---------- Home ---------- */
+/* ---------- Trending Events Marquee Ticker ---------- */
+.trending-ticker-wrap {
+  margin-bottom: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.trending-label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--primary-dark);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.trending-ticker {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+}
+.trending-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  animation: scrollMarquee 35s linear infinite;
+}
+.trending-ticker:hover .trending-track {
+  animation-play-state: paused;
+}
+@keyframes scrollMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.trending-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  width: 300px;
+  padding: 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  flex-shrink: 0;
+}
+.trending-poster {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #f1f5f9;
+}
+.trending-content {
+  flex: 1;
+  min-width: 0;
+}
+.trending-content h4 {
+  font-size: 0.95rem;
+  margin: 0 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trending-content p {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0 0 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .hero { background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft)); border-radius: 20px; padding: 24px 20px; margin-bottom: 8px; }
 .hero h2 { margin: 0 0 6px; font-size: 1.7rem; }
 .hero p { margin: 0; color: var(--muted); max-width: 52ch; }
