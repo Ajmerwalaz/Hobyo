@@ -318,6 +318,10 @@ class Wishlist(Base):
         ForeignKey("activities.id", ondelete="CASCADE"), index=True
     )
     created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 class SiteEvent(Base):
     __tablename__ = "site_events"
 
