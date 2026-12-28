@@ -84,7 +84,7 @@ export default function Layout() {
               {auth.can("settings.edit") && <NavLink to="/admin/settings">Settings</NavLink>}
             </nav>
 
-            <div className="account">
+            <div className="account" onClick={() => setMenuOpen(false)}>
               {auth.canPreview && (
                 <label className="auto">
                   View as
