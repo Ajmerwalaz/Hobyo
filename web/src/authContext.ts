@@ -4,6 +4,7 @@ export type Me = {
   id: string;
   email: string | null;
   full_name: string | null;
+  phone: string | null;
   roles: string[];
   permissions: string[];
 };
@@ -20,7 +21,8 @@ export type AuthState = {
   hasRole: (role: string) => boolean;
   can: (permission: string) => boolean;
   signIn: (email: string, password: string) => Promise<string>; // "" means success
-  signUp: (email: string, password: string, role: "customer" | "vendor", fullName: string) => Promise<string>;
+  signUp: (email: string, password: string, role: "customer" | "vendor", fullName: string, phone?: string) => Promise<string>;
+  resetPassword: (email: string) => Promise<string>;
   signOut: () => Promise<void>;
   reloadMe: () => void;
   canPreview: boolean; // may use "view as" (needs the portal.preview permission)

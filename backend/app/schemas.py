@@ -53,6 +53,7 @@ class MeOut(BaseModel):
     id: uuid.UUID
     email: str | None = None
     full_name: str | None = None
+    phone: str | None = None
     roles: list[str]
     permissions: list[str]
 

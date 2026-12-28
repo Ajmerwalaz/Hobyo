@@ -14,11 +14,13 @@ router = APIRouter()
 
 class ProfileUpdateIn(BaseModel):
     full_name: str = Field(min_length=2, max_length=150)
+    phone: str | None = Field(default=None, max_length=20)
 
 
 class RoleSelectIn(BaseModel):
     role: str = Field(pattern="^(customer|vendor)$")
     full_name: str | None = Field(default=None, max_length=150)
+    phone: str | None = Field(default=None, max_length=20)
 
 
 @router.post("/auth/role", status_code=200)
@@ -37,6 +39,8 @@ def choose_role(
     
     if body.full_name:
         user.full_name = body.full_name.strip()
+    if body.phone:
+        user.phone = body.phone.strip()
     
     role_obj = db.scalar(select(Role).where(Role.name == body.role))
     if role_obj is None:
@@ -54,6 +58,8 @@ def update_profile(
     db: Session = Depends(get_db),
 ):
     user.full_name = body.full_name.strip()
+    if body.phone is not None:
+        user.phone = body.phone.strip() if body.phone else None
     db.commit()
     return MeOut(
         id=user.id,
@@ -70,6 +76,7 @@ def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
         id=user.id,
         email=user.email,
         full_name=user.full_name,
+        phone=user.phone,
         roles=user_roles(db, user.id),
         permissions=user_permissions(db, user.id),
     )

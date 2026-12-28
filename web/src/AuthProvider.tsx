@@ -70,6 +70,14 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     return error ? error.message : "";
   }, []);
 
+  const resetPassword = useCallback(async (email: string) => {
+    if (!supabase) return "Login is switched off";
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/login",
+    });
+    return error ? error.message : "";
+  }, []);
+
   const signUp = useCallback(async (email: string, password: string, role: "customer" | "vendor", fullName: string) => {
     if (!supabase) return "Login is switched off";
     const { data, error } = await supabase.auth.signUp({ email, password });
@@ -124,6 +132,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     hasRole: (role) => !!view.me?.roles.includes(role),
     can: (permission) => !!view.me?.permissions.includes(permission),
     signIn,
+    resetPassword,
     signUp,
     signOut,
     reloadMe,
