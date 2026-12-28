@@ -217,7 +217,7 @@ export default function Login() {
         )}
 
         {message && (
-          <p style={{ marginTop: "16px", textAlign: "center", color: message.includes("success") ? "var(--success)" : "var(--danger)", fontWeight: 600 }}>
+          <p style={{ marginTop: "16px", textAlign: "center", color: message.includes("success") || message.includes("sent") ? "var(--success)" : "var(--danger)", fontWeight: 600 }}>
             {message}
           </p>
         )}
