@@ -29,9 +29,10 @@ type SiteEvent = {
 };
 
 export default function Home() {
-  const { token, hasRole } = useAuth();
+  const { token, hasRole, can } = useAuth();
   const isParent = hasRole("customer");
   const isVendor = hasRole("vendor");
+  const isAdmin = can("users.view") || hasRole("super_admin");
   const [myChildren, setMyChildren] = useState<Child[]>([]);
   const [childId, setChildId] = useState("");
   const shownChildren = token && isParent ? myChildren : [];
@@ -153,7 +154,7 @@ export default function Home() {
           <h2>Find the right class for your child</h2>
           <p>Dance, chess, robotics, art and more, from local teachers near you.</p>
         </div>
-        {token && (isParent || isVendor) && (
+        {token && (isParent || isVendor || isAdmin) && (
           <Link to="/submit-event" className="button primary" style={{ background: "var(--accent)", borderColor: "var(--accent)" }}>
             + Submit Event / News
           </Link>
