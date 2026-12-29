@@ -10,6 +10,7 @@ type SiteEvent = {
   join_link: string | null;
   description: string;
   status: string;
+  click_count: number;
   created_at: string;
 };
 
@@ -68,9 +69,14 @@ export default function AdminEvents() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
               <div>
                 <h3 style={{ margin: 0 }}>{ev.title}</h3>
-                <span className={`badge badge-${ev.status}`} style={{ marginTop: "4px", display: "inline-block" }}>
-                  {ev.status}
-                </span>
+                <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "4px" }}>
+                  <span className={`badge badge-${ev.status}`}>
+                    {ev.status}
+                  </span>
+                  <span className="muted" style={{ fontSize: "0.85rem" }}>
+                    🔥 Redirects / Clicks: <strong>{ev.click_count ?? 0}</strong>
+                  </span>
+                </div>
               </div>
               <span className="muted" style={{ fontSize: "0.85rem" }}>
                 {new Date(ev.created_at).toLocaleDateString()}

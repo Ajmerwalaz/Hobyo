@@ -309,7 +309,5 @@ class EventOut(EventCreate):
     id: int
     submitter_id: uuid.UUID | None = None
     status: str
+    click_count: int
     created_at: datetime
-    approx_age: int
-    status: str
-    joined_at: datetime

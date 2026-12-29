@@ -87,3 +87,13 @@ def delete_event(event_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Event not found")
     db.delete(event)
     db.commit()
+
+
+@router.post("/events/{event_id}/click", status_code=204)
+def track_event_click(event_id: int, db: Session = Depends(get_db)):
+    event = db.get(SiteEvent, event_id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    event.click_count = (event.click_count or 0) + 1
+    db.commit()
+    return None

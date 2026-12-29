@@ -26,6 +26,7 @@ type SiteEvent = {
   poster_url: string | null;
   join_link: string | null;
   description: string;
+  click_count?: number;
 };
 
 export default function Home() {
@@ -137,7 +138,16 @@ export default function Home() {
                     <h4>{ev.title}</h4>
                     <p>{ev.description}</p>
                     {ev.join_link && (
-                      <a href={ev.join_link} target="_blank" rel="noreferrer" className="button primary" style={{ minHeight: "30px", padding: "0 10px", fontSize: "0.8rem", marginTop: "4px" }}>
+                      <a
+                        href={ev.join_link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="button primary"
+                        style={{ minHeight: "30px", padding: "0 10px", fontSize: "0.8rem", marginTop: "4px" }}
+                        onClick={() => {
+                          fetch(`${API_URL}/events/${ev.id}/click`, { method: "POST" }).catch(() => {});
+                        }}
+                      >
                         Join / Register →
                       </a>
                     )}
