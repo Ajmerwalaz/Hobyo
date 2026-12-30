@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "sqlite:///./hobbyo.db"
+    database_url: str = "sqlite:///./backend/hobbyo.db"
     cors_origins: str = "http://localhost:5173"
     admin_api_key: str = ""
     supabase_url: str = ""
