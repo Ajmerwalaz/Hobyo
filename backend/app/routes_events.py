@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .auth import get_current_user, require_permission, require_role
+from .auth import get_current_user, require_permission, require_role, user_roles
 from .database import get_db
 from .models import SiteEvent, User
 from .schemas import EventCreate, EventOut
@@ -23,13 +23,17 @@ def submit_event(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    roles = user_roles(db, user.id)
+    is_admin = "super_admin" in roles or "admin" in roles
+    event_status = "approved" if is_admin else "pending"
+
     event = SiteEvent(
         title=body.title.strip(),
         poster_url=body.poster_url,
         join_link=body.join_link,
         description=body.description.strip(),
         submitter_id=user.id,
-        status="pending",
+        status=event_status,
     )
     db.add(event)
     db.commit()
