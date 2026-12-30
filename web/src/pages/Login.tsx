@@ -74,16 +74,6 @@ export default function Login() {
 
             <label>
               Password
-              <input
-                type="password"
-                placeholder="8+ characters"
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            <label>
-              Password
               <div style={{ position: "relative" }}>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -122,7 +112,6 @@ export default function Login() {
                   )}
                 </button>
               </div>
-            </label>
             </label>
             <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "-4px", marginBottom: "4px" }}>
               <button
