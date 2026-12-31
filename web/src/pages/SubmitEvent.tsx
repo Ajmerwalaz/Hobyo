@@ -4,7 +4,8 @@ import { useAuth } from "../authContext";
 const API_URL = import.meta.env.VITE_API_URL;
 
 export default function SubmitEvent() {
-  const { token } = useAuth();
+  const { token, hasRole } = useAuth();
+  const isAdmin = hasRole("admin") || hasRole("super_admin");
   const [title, setTitle] = useState("");
   const [posterUrl, setPosterUrl] = useState("");
   const [joinLink, setJoinLink] = useState("");
@@ -131,7 +132,7 @@ export default function SubmitEvent() {
           </label>
           <div>
             <button type="submit" className="primary" disabled={busy}>
-              {busy ? "Submitting..." : "Submit for Approval"}
+              {busy ? "Submitting..." : isAdmin ? "Submit for Admin" : "Submit for Approval"}
             </button>
           </div>
           {message && (

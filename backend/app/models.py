@@ -330,6 +330,7 @@ class SiteEvent(Base):
     poster_url: Mapped[str | None] = mapped_column(String(500))
     join_link: Mapped[str | None] = mapped_column(String(500))
     description: Mapped[str] = mapped_column(String(2000))
+    rejection_reason: Mapped[str | None] = mapped_column(String(500))
     submitter_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")
     )

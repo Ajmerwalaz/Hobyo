@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 
 from .auth import get_current_user, require_permission, require_role, user_roles
 from .database import get_db
-from .models import SiteEvent, User
-from .schemas import EventCreate, EventOut
+from .models import SiteEvent, User, Notification
+from .schemas import EventCreate, EventOut, ReasonIn
 
 router = APIRouter()
 
@@ -97,15 +97,44 @@ def approve_event(event_id: int, db: Session = Depends(get_db)):
     response_model=EventOut,
     dependencies=[Depends(require_permission("activities.manage"))],
 )
-def reject_event(event_id: int, db: Session = Depends(get_db)):
+def reject_event(event_id: int, body: ReasonIn, db: Session = Depends(get_db)):
     event = db.get(SiteEvent, event_id)
     if event is None:
         raise HTTPException(status_code=404, detail="Event not found")
     event.status = "rejected"
+    event.rejection_reason = body.reason
+    
+    if event.submitter_id:
+        db.add(
+            Notification(
+                user_id=event.submitter_id,
+                title="Event Submission Rejected",
+                message=f"Your event '{event.title}' was not approved. Reason: {body.reason}",
+            )
+        )
+        
     db.commit()
     db.refresh(event)
     return event
 
+
+@router.put(
+    "/admin/events/{event_id}",
+    response_model=EventOut,
+    dependencies=[Depends(require_permission("activities.manage"))],
+)
+def update_event_admin(event_id: int, body: EventCreate, db: Session = Depends(get_db)):
+    event = db.get(SiteEvent, event_id)
+    if event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    event.title = body.title.strip()
+    if body.poster_url:
+        event.poster_url = body.poster_url
+    event.join_link = body.join_link
+    event.description = body.description.strip()
+    db.commit()
+    db.refresh(event)
+    return event
 
 @router.delete(
     "/admin/events/{event_id}",

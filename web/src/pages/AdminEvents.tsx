@@ -10,6 +10,7 @@ type SiteEvent = {
   join_link: string | null;
   description: string;
   status: string;
+  rejection_reason: string | null;
   click_count: number;
   created_at: string;
 };
@@ -18,6 +19,10 @@ export default function AdminEvents() {
   const { token } = useAuth();
   const [events, setEvents] = useState<SiteEvent[]>([]);
   const [message, setMessage] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editJoinLink, setEditJoinLink] = useState("");
 
   function loadEvents() {
     if (!token) return;
@@ -31,7 +36,7 @@ export default function AdminEvents() {
     loadEvents();
   }, [token]);
 
-  async function handleAction(id: number, action: "approve" | "reject" | "delete") {
+  async function handleAction(id: number, action: "approve" | "reject" | "delete", reason?: string) {
     setMessage("");
     try {
       let res;
@@ -39,6 +44,15 @@ export default function AdminEvents() {
         res = await fetch(`${API_URL}/admin/events/${id}`, {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },
+        });
+      } else if (action === "reject") {
+        res = await fetch(`${API_URL}/admin/events/${id}/reject`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ reason: reason || "Does not meet guidelines" }),
         });
       } else {
         res = await fetch(`${API_URL}/admin/events/${id}/${action}`, {
@@ -56,6 +70,34 @@ export default function AdminEvents() {
     }
   }
 
+  async function handleSaveEdit(id: number) {
+    setMessage("");
+    try {
+      const target = events.find((e) => e.id === id);
+      const res = await fetch(`${API_URL}/admin/events/${id}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: editTitle,
+          description: editDescription,
+          join_link: editJoinLink || null,
+          poster_url: target?.poster_url || null,
+        }),
+      });
+      if (!res.ok) {
+        setMessage("Failed to update event");
+        return;
+      }
+      setEditingId(null);
+      loadEvents();
+    } catch {
+      setMessage("Could not reach server");
+    }
+  }
+
   return (
     <section>
       <h2>Review Submitted Events & News</h2>
@@ -66,52 +108,117 @@ export default function AdminEvents() {
       <div style={{ display: "grid", gap: "16px", marginTop: "16px" }}>
         {events.map((ev) => (
           <div key={ev.id} className="card" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
-              <div>
-                <h3 style={{ margin: 0 }}>{ev.title}</h3>
-                <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "4px" }}>
-                  <span className={`badge badge-${ev.status}`}>
-                    {ev.status}
-                  </span>
-                  <span className="muted" style={{ fontSize: "0.85rem" }}>
-                    🔥 Redirects / Clicks: <strong>{ev.click_count ?? 0}</strong>
-                  </span>
+            {editingId === ev.id ? (
+              <div style={{ display: "grid", gap: "10px", margin: "8px 0", background: "var(--bg-secondary)", padding: "12px", borderRadius: "8px" }}>
+                <label style={{ fontSize: "0.85rem" }}>
+                  Title
+                  <input
+                    type="text"
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                  />
+                </label>
+                <label style={{ fontSize: "0.85rem" }}>
+                  Description
+                  <textarea
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                  />
+                </label>
+                <label style={{ fontSize: "0.85rem" }}>
+                  Join Link
+                  <input
+                    type="url"
+                    value={editJoinLink}
+                    onChange={(e) => setEditJoinLink(e.target.value)}
+                  />
+                </label>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <button type="button" className="primary" onClick={() => handleSaveEdit(ev.id)}>
+                    Save Changes
+                  </button>
+                  <button type="button" onClick={() => setEditingId(null)} style={{ background: "transparent", border: "1px solid var(--line)" }}>
+                    Cancel
+                  </button>
                 </div>
               </div>
-              <span className="muted" style={{ fontSize: "0.85rem" }}>
-                {new Date(ev.created_at).toLocaleDateString()}
-              </span>
-            </div>
+            ) : (
+              <>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
+                  <div>
+                    <h3 style={{ margin: 0 }}>{ev.title}</h3>
+                    <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "4px" }}>
+                      <span className={`badge badge-${ev.status}`}>
+                        {ev.status}
+                      </span>
+                      <span className="muted" style={{ fontSize: "0.85rem" }}>
+                        🔥 Redirects / Clicks: <strong>{ev.click_count ?? 0}</strong>
+                      </span>
+                    </div>
+                  </div>
+                  <span className="muted" style={{ fontSize: "0.85rem" }}>
+                    {new Date(ev.created_at).toLocaleDateString()}
+                  </span>
+                </div>
 
-            {ev.poster_url && (
-              <div style={{ maxHeight: "200px", overflow: "hidden", borderRadius: "8px", background: "#f1f5f9" }}>
-                <img src={ev.poster_url} alt={ev.title} style={{ width: "100%", maxHeight: "180px", objectFit: "cover" }} />
-              </div>
+                {ev.poster_url && (
+                  <div style={{ maxHeight: "200px", overflow: "hidden", borderRadius: "8px", background: "#f1f5f9" }}>
+                    <img src={ev.poster_url} alt={ev.title} style={{ width: "100%", maxHeight: "180px", objectFit: "cover" }} />
+                  </div>
+                )}
+
+                <p style={{ margin: "4px 0", whiteSpace: "pre-line" }}>{ev.description}</p>
+
+                {ev.join_link && (
+                  <p style={{ margin: 0 }}>
+                    <strong>Link:</strong> <a href={ev.join_link} target="_blank" rel="noreferrer">{ev.join_link}</a>
+                  </p>
+                )}
+
+                {ev.rejection_reason && (
+                  <p style={{ margin: 0, color: "var(--danger)", fontSize: "0.9rem" }}>
+                    <strong>Rejection Reason:</strong> {ev.rejection_reason}
+                  </p>
+                )}
+
+                <div style={{ display: "flex", gap: "10px", marginTop: "8px", flexWrap: "wrap" }}>
+                  {ev.status !== "approved" && (
+                    <button type="button" className="primary" onClick={() => handleAction(ev.id, "approve")}>
+                      Approve & Publish
+                    </button>
+                  )}
+                  {ev.status !== "rejected" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const reason = window.prompt("Reason for rejecting (will be notified to user):");
+                        if (reason !== null) {
+                          handleAction(ev.id, "reject", reason);
+                        }
+                      }}
+                      style={{ background: "var(--warning-soft)", color: "var(--warning)", border: "1px solid #e2cb98" }}
+                    >
+                      Reject with Reason
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingId(ev.id);
+                      setEditTitle(ev.title);
+                      setEditDescription(ev.description);
+                      setEditJoinLink(ev.join_link || "");
+                    }}
+                    style={{ background: "var(--line)", color: "var(--text)" }}
+                  >
+                    Edit
+                  </button>
+                  <button type="button" className="danger" onClick={() => handleAction(ev.id, "delete")}>
+                    Delete
+                  </button>
+                </div>
+              </>
             )}
-
-            <p style={{ margin: "4px 0", whiteSpace: "pre-line" }}>{ev.description}</p>
-
-            {ev.join_link && (
-              <p style={{ margin: 0 }}>
-                <strong>Link:</strong> <a href={ev.join_link} target="_blank" rel="noreferrer">{ev.join_link}</a>
-              </p>
-            )}
-
-            <div style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
-              {ev.status !== "approved" && (
-                <button type="button" className="primary" onClick={() => handleAction(ev.id, "approve")}>
-                  Approve & Publish
-                </button>
-              )}
-              {ev.status !== "rejected" && (
-                <button type="button" onClick={() => handleAction(ev.id, "reject")} style={{ background: "var(--warning-soft)", color: "var(--warning)", border: "1px solid #e2cb98" }}>
-                  Reject
-                </button>
-              )}
-              <button type="button" className="danger" onClick={() => handleAction(ev.id, "delete")}>
-                Delete
-              </button>
-            </div>
           </div>
         ))}
         {events.length === 0 && <p className="muted">No event submissions found.</p>}

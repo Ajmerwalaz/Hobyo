@@ -309,5 +309,6 @@ class EventOut(EventCreate):
     id: int
     submitter_id: uuid.UUID | None = None
     status: str
+    rejection_reason: str | None = None
     click_count: int
     created_at: datetime
