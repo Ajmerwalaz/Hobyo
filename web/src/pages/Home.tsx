@@ -132,7 +132,7 @@ export default function Home() {
               {events.concat(events).map((ev, i) => (
                 <div key={`${ev.id}-${i}`} className="trending-card">
                   {ev.poster_url && (
-                    <img src={ev.poster_url} alt={ev.title} className="trending-poster" />
+                    <img src={ev.poster_url.startsWith("http") ? ev.poster_url : `${API_URL}${ev.poster_url}`} alt={ev.title} className="trending-poster" />
                   )}
                   <div className="trending-content">
                     <h4>{ev.title}</h4>
