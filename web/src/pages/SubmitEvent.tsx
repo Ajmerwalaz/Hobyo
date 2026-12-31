@@ -9,8 +9,41 @@ export default function SubmitEvent() {
   const [posterUrl, setPosterUrl] = useState("");
   const [joinLink, setJoinLink] = useState("");
   const [description, setDescription] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImage(true);
+    setMessage("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch(`${API_URL}/events/upload-poster`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        setMessage(typeof errData?.detail === "string" ? errData.detail : "Failed to upload image");
+        return;
+      }
+      const data = await res.json();
+      if (data.url) {
+        setPosterUrl(data.url);
+        setMessage("Poster image uploaded successfully!");
+      }
+    } catch {
+      setMessage("Could not reach the server for image upload");
+    } finally {
+      setUploadingImage(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -67,13 +100,16 @@ export default function SubmitEvent() {
             />
           </label>
           <label>
-            Poster Image URL (optional)
+            Poster Image (Optional)
             <input
-              type="url"
-              placeholder="https://example.com/poster.jpg"
-              value={posterUrl}
-              onChange={(e) => setPosterUrl(e.target.value)}
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              disabled={uploadingImage}
+              style={{ marginTop: "6px" }}
             />
+            {uploadingImage && <span className="muted" style={{ fontSize: "0.85rem" }}>Uploading image...</span>}
+            {posterUrl && <span style={{ fontSize: "0.85rem", color: "var(--success)", display: "block", marginTop: "4px" }}>✓ Image uploaded successfully</span>}
           </label>
           <label>
             Join / Registration Link (optional)

@@ -1,3 +1,5 @@
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -39,6 +41,31 @@ def submit_event(
     db.commit()
     db.refresh(event)
     return event
+
+
+@router.post("/events/upload-poster", response_model=dict)
+def upload_event_poster(
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    # Save uploaded image locally or return data URL / static path
+    import os
+    import uuid
+    from fastapi import UploadFile, File
+    
+    upload_folder = os.path.join("backend", "static", "uploads")
+    os.makedirs(upload_folder, exist_ok=True)
+    
+    ext = os.path.splitext(file.filename or "")[1] or ".jpg"
+    filename = f"{uuid.uuid4()}{ext}"
+    filepath = os.path.join(upload_folder, filename)
+    
+    with open(filepath, "wb") as buffer:
+        buffer.write(file.file.read())
+        
+    url_path = f"/static/uploads/{filename}"
+    return {"url": url_path}
 
 
 @router.get(

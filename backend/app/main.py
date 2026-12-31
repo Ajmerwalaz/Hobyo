@@ -83,6 +83,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+from fastapi.staticfiles import StaticFiles
+import os
+
+os.makedirs(os.path.join("backend", "static", "uploads"), exist_ok=True)
+app.mount("/static", StaticFiles(directory=os.path.join("backend", "static")), name="static")
+
 app.include_router(auth_router)
 app.include_router(accounts_router)
 app.include_router(admin_router)
