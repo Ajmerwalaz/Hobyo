@@ -139,7 +139,11 @@ export default function Layout() {
           </div>
 
           <nav className="main-nav" onClick={() => setSidebarOpen(false)}>
-            <NavLink to="/" end title="Find activities">
+            <NavLink to="/" end title="Home">
+              <span className="nav-icon">🏠</span>
+              <span className="nav-text">Home</span>
+            </NavLink>
+            <NavLink to="/activities" title="Find activities">
               <span className="nav-icon">🔍</span>
               <span className="nav-text">Find activities</span>
             </NavLink>
