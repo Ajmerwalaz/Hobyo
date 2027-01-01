@@ -121,41 +121,88 @@ export default function Layout() {
       </header>
 
       <div className="main-container">
-        {sidebarOpen && (
-          <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
-        )}
-        <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
-          <div className="sidebar-header-mobile">
-            <h3>Menu</h3>
-            <button type="button" className="close-sidebar" onClick={() => setSidebarOpen(false)}>
-              ✕
+        <aside
+          className={`sidebar-fixed${sidebarOpen ? " expanded" : ""}`}
+          onMouseEnter={() => setSidebarOpen(true)}
+          onMouseLeave={() => setSidebarOpen(false)}
+        >
+          <div className="sidebar-top-action">
+            <button
+              type="button"
+              className="sidebar-burger-btn"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              title={sidebarOpen ? "Collapse Sidebar" : "Expand Sidebar"}
+            >
+              <span className="icon">☰</span>
+              <span className="label">Menu</span>
             </button>
           </div>
 
           <nav className="main-nav" onClick={() => setSidebarOpen(false)}>
-            <NavLink to="/" end>
-              Find activities
+            <NavLink to="/" end title="Find activities">
+              <span className="nav-icon">🔍</span>
+              <span className="nav-text">Find activities</span>
             </NavLink>
             {auth.token && auth.hasRole("customer") && (
-              <NavLink to="/my-children">My children</NavLink>
+              <NavLink to="/my-children" title="My children">
+                <span className="nav-icon">👶</span>
+                <span className="nav-text">My children</span>
+              </NavLink>
             )}
-            {!auth.token && <NavLink to="/for-vendors">For vendors</NavLink>}
-            {auth.hasRole("vendor") && <NavLink to="/vendor">My vendor area</NavLink>}
-            {auth.can("users.view") && <NavLink to="/admin/users">Users</NavLink>}
-            {auth.can("vendors.approve") && <NavLink to="/admin/vendors">Vendors</NavLink>}
-            {auth.can("activities.manage") && (
-              <NavLink to="/admin/review">Review activities</NavLink>
+            {!auth.token && (
+              <NavLink to="/for-vendors" title="For vendors">
+                <span className="nav-icon">🏢</span>
+                <span className="nav-text">For vendors</span>
+              </NavLink>
+            )}
+            {auth.hasRole("vendor") && (
+              <NavLink to="/vendor" title="My vendor area">
+                <span className="nav-icon">🏪</span>
+                <span className="nav-text">My vendor area</span>
+              </NavLink>
+            )}
+            {auth.can("users.view") && (
+              <NavLink to="/admin/users" title="Users">
+                <span className="nav-icon">👥</span>
+                <span className="nav-text">Users</span>
+              </NavLink>
+            )}
+            {auth.can("vendors.approve") && (
+              <NavLink to="/admin/vendors" title="Vendors">
+                <span className="nav-icon">🛡️</span>
+                <span className="nav-text">Vendors</span>
+              </NavLink>
             )}
             {auth.can("activities.manage") && (
-              <NavLink to="/admin/events">Review events</NavLink>
+              <NavLink to="/admin/review" title="Review activities">
+                <span className="nav-icon">📋</span>
+                <span className="nav-text">Review activities</span>
+              </NavLink>
             )}
             {auth.can("activities.manage") && (
-              <NavLink to="/admin/activities">Add activities</NavLink>
+              <NavLink to="/admin/events" title="Review events">
+                <span className="nav-icon">📅</span>
+                <span className="nav-text">Review events</span>
+              </NavLink>
+            )}
+            {auth.can("activities.manage") && (
+              <NavLink to="/admin/activities" title="Add activities">
+                <span className="nav-icon">➕</span>
+                <span className="nav-text">Add activities</span>
+              </NavLink>
             )}
             {auth.can("catalogue.manage") && (
-              <NavLink to="/admin/catalogue">Catalogue</NavLink>
+              <NavLink to="/admin/catalogue" title="Catalogue">
+                <span className="nav-icon">🏷️</span>
+                <span className="nav-text">Catalogue</span>
+              </NavLink>
             )}
-            {auth.can("settings.edit") && <NavLink to="/admin/settings">Settings</NavLink>}
+            {auth.can("settings.edit") && (
+              <NavLink to="/admin/settings" title="Settings">
+                <span className="nav-icon">⚙️</span>
+                <span className="nav-text">Settings</span>
+              </NavLink>
+            )}
           </nav>
         </aside>
 
