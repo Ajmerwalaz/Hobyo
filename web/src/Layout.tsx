@@ -46,15 +46,7 @@ export default function Layout() {
     <div className="app-layout">
       <header className="site-header">
         <div className="bar">
-          <button
-            type="button"
-            className="menu-toggle"
-            aria-expanded={sidebarOpen}
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            title="Toggle Menu"
-          >
-            <span className="burger-icon">☰</span> Menu
-          </button>
+          {/* Top Menu button removed */}
 
           <Link to="/" className="brand">
             <span className="brand-mark" aria-hidden="true" />
@@ -142,10 +134,6 @@ export default function Layout() {
             <NavLink to="/" end title="Home">
               <span className="nav-icon">🏠</span>
               <span className="nav-text">Home</span>
-            </NavLink>
-            <NavLink to="/activities" title="Find activities">
-              <span className="nav-icon">🔍</span>
-              <span className="nav-text">Find activities</span>
             </NavLink>
             {auth.token && auth.hasRole("customer") && (
               <NavLink to="/my-children" title="My children">
