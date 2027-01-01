@@ -14,7 +14,7 @@ export default function Layout() {
   const auth = useAuth();
   const [siteName, setSiteName] = useState("Hobbyo");
   const [supportEmail, setSupportEmail] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // The site name and support email are settings that admins can change
   useEffect(() => {
@@ -40,96 +40,65 @@ export default function Layout() {
         ? "Vendor"
         : "Parent";
 
+
+
   return (
-    <>
+    <div className="app-layout">
       <header className="site-header">
         <div className="bar">
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            title="Toggle Menu"
+          >
+            <span className="burger-icon">☰</span> Menu
+          </button>
+
           <Link to="/" className="brand">
             <span className="brand-mark" aria-hidden="true" />
             {siteName}
           </Link>
-          <button
-            type="button"
-            className="menu-toggle"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? "Close" : "Menu"}
-          </button>
 
-          <div className={`nav-wrap${menuOpen ? " open" : ""}`}>
-            <nav className="main-nav" onClick={() => setMenuOpen(false)}>
-              <NavLink to="/" end>
-                Find activities
-              </NavLink>
-              {auth.token && auth.hasRole("customer") && (
-                <NavLink to="/my-children">My children</NavLink>
-              )}
-              {!auth.token && <NavLink to="/for-vendors">For vendors</NavLink>}
-              {auth.hasRole("vendor") && <NavLink to="/vendor">My vendor area</NavLink>}
-              {auth.can("users.view") && <NavLink to="/admin/users">Users</NavLink>}
-              {auth.can("vendors.approve") && <NavLink to="/admin/vendors">Vendors</NavLink>}
-              {auth.can("activities.manage") && (
-                <NavLink to="/admin/review">Review activities</NavLink>
-              )}
-              {auth.can("activities.manage") && (
-                <NavLink to="/admin/events">Review events</NavLink>
-              )}
-              {auth.can("activities.manage") && (
-                <NavLink to="/admin/activities">Add activities</NavLink>
-              )}
-              {auth.can("catalogue.manage") && (
-                <NavLink to="/admin/catalogue">Catalogue</NavLink>
-              )}
-              {auth.can("settings.edit") && <NavLink to="/admin/settings">Settings</NavLink>}
-            </nav>
+          <div className="header-right">
+            {auth.canPreview && (
+              <label className="auto preview-select-label">
+                View as
+                <select
+                  value={auth.previewing ?? "admin"}
+                  onChange={(e) =>
+                    auth.setPreview(
+                      e.target.value === "admin" ? null : (e.target.value as PreviewMode)
+                    )
+                  }
+                >
+                  <option value="admin">Myself (admin)</option>
+                  <option value="customer">Customer</option>
+                  <option value="vendor">Vendor</option>
+                  <option value="guest">Guest (signed out)</option>
+                </select>
+              </label>
+            )}
 
-            <div className="account" onClick={() => setMenuOpen(false)}>
-              {auth.canPreview && (
-                <label className="auto">
-                  View as
-                  <select
-                    value={auth.previewing ?? "admin"}
-                    onChange={(e) =>
-                      auth.setPreview(
-                        e.target.value === "admin" ? null : (e.target.value as PreviewMode)
-                      )
-                    }
-                  >
-                    <option value="admin">Myself (admin)</option>
-                    <option value="customer">Customer</option>
-                    <option value="vendor">Vendor</option>
-                    <option value="guest">Guest (signed out)</option>
-                  </select>
-                </label>
-              )}
-              {auth.token ? (
-                <>
-                  <span className="who" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
-                    <Link to="/account" style={{ display: "inline-flex", alignItems: "center", gap: "8px", textDecoration: "none", color: "var(--ink)" }}>
-                      <span style={{
-                        width: "34px", height: "34px", borderRadius: "50%", background: "var(--primary-soft)",
-                        color: "var(--primary-dark)", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                        fontWeight: 700, fontSize: "0.95rem", boxShadow: "0 2px 4px rgba(11, 127, 114, 0.15)"
-                      }}>
-                        {(auth.me?.full_name || auth.email || "U").charAt(0).toUpperCase()}
-                      </span>
-                      <span style={{ fontWeight: 600, color: "var(--ink)" }}>
-                        {auth.me?.full_name || auth.email}
-                      </span>
-                    </Link>
-                    {auth.me && <span className="role-badge">{roleLabel}</span>}
+            {auth.token ? (
+              <div className="user-profile-bar">
+                <Link to="/account" className="user-profile-link">
+                  <span className="user-avatar">
+                    {(auth.me?.full_name || auth.email || "U").charAt(0).toUpperCase()}
                   </span>
-                  <button type="button" onClick={() => auth.signOut()}>
-                    Sign out
-                  </button>
-                </>
-              ) : (
-                <Link to="/login" className="button primary">
-                  Sign in
+                  <span className="user-name">{auth.me?.full_name || auth.email}</span>
                 </Link>
-              )}
-            </div>
+                {auth.me && <span className="role-badge">{roleLabel}</span>}
+                <button type="button" className="sign-out-btn" onClick={() => auth.signOut()}>
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <Link to="/login" className="button primary sign-in-btn">
+                Sign in
+              </Link>
+            )}
           </div>
         </div>
 
@@ -151,9 +120,49 @@ export default function Layout() {
         )}
       </header>
 
-      <main>
-        <Outlet />
-      </main>
+      <div className="main-container">
+        {sidebarOpen && (
+          <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
+        )}
+        <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
+          <div className="sidebar-header-mobile">
+            <h3>Menu</h3>
+            <button type="button" className="close-sidebar" onClick={() => setSidebarOpen(false)}>
+              ✕
+            </button>
+          </div>
+
+          <nav className="main-nav" onClick={() => setSidebarOpen(false)}>
+            <NavLink to="/" end>
+              Find activities
+            </NavLink>
+            {auth.token && auth.hasRole("customer") && (
+              <NavLink to="/my-children">My children</NavLink>
+            )}
+            {!auth.token && <NavLink to="/for-vendors">For vendors</NavLink>}
+            {auth.hasRole("vendor") && <NavLink to="/vendor">My vendor area</NavLink>}
+            {auth.can("users.view") && <NavLink to="/admin/users">Users</NavLink>}
+            {auth.can("vendors.approve") && <NavLink to="/admin/vendors">Vendors</NavLink>}
+            {auth.can("activities.manage") && (
+              <NavLink to="/admin/review">Review activities</NavLink>
+            )}
+            {auth.can("activities.manage") && (
+              <NavLink to="/admin/events">Review events</NavLink>
+            )}
+            {auth.can("activities.manage") && (
+              <NavLink to="/admin/activities">Add activities</NavLink>
+            )}
+            {auth.can("catalogue.manage") && (
+              <NavLink to="/admin/catalogue">Catalogue</NavLink>
+            )}
+            {auth.can("settings.edit") && <NavLink to="/admin/settings">Settings</NavLink>}
+          </nav>
+        </aside>
+
+        <main className="content-area">
+          <Outlet />
+        </main>
+      </div>
 
       <footer className="site-footer">
         {supportEmail && (
@@ -168,6 +177,6 @@ export default function Layout() {
         )}
         <p>{siteName}</p>
       </footer>
-    </>
+    </div>
   );
 }
